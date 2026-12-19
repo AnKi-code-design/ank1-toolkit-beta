@@ -9,6 +9,7 @@ mod engine;
 mod json;
 mod procs;
 mod routines;
+mod startmenu;
 mod sysinfo;
 mod win;
 mod window;
@@ -47,6 +48,10 @@ fn main() {
         }
     }
 
+    // a Start menu entry, so Windows search finds the toolkit by name (not while taking screenshots)
+    if !shots {
+        startmenu::ensure("Ank1 Toolkit");
+    }
     window::run(mini, &args);
 }
 
