@@ -591,7 +591,7 @@ function buildNav(){const nav=$("nav");nav.querySelectorAll(".ni,.lbl").forEach(
     d.onclick=()=>{$("q").value="";q="";go(c)};nav.appendChild(d)};
   add("Overview",0);add("System",0);if(OWN)add("Owner",0);const l=document.createElement("div");l.className="lbl";l.textContent="Configuration";nav.appendChild(l);
   S.cats.forEach((c,i)=>add(c,i+1));
-  if(TOOLS.length){const l2=document.createElement("div");l2.className="lbl";l2.textContent="Tools";nav.appendChild(l2);TOOLS.forEach(c=>add(c,0))}const pro=document.createElement("div");pro.className="lbl";pro.style.cursor="pointer";pro.textContent="More tweaks and tools: get the Toolkit ↗";pro.onclick=()=>api().open_target("https://ank1toolkit.net");nav.appendChild(pro);place()}
+  if(TOOLS.length&&!S.free){const l2=document.createElement("div");l2.className="lbl";l2.textContent="Tools";nav.appendChild(l2);TOOLS.forEach(c=>add(c,0))}const pro=document.createElement("div");pro.className="lbl";pro.style.cursor="pointer";pro.textContent="More tweaks and tools: get the Toolkit ↗";pro.onclick=()=>api().open_target("https://ank1toolkit.net");nav.appendChild(pro);place()}
 function place(){const a=[...document.querySelectorAll(".ni")].find(n=>n.dataset.c===cur);
   document.querySelectorAll(".ni").forEach(n=>n.classList.toggle("cur",n===a));
   $("ind").style.opacity=a?1:0;if(a){$("ind").style.transform=`translateY(${a.offsetTop}px)`;$("ind").style.setProperty("--nc",COL[cur])}}
@@ -781,7 +781,7 @@ let LIC=null,licTimer=null;
 const licSite="https://ank1toolkit.net";
 function licBox(title,text,buttons,extra){let el=$("lic");if(!el){el=document.createElement("div");el.id="lic";document.body.appendChild(el)}
   el.innerHTML=`<div class="lbox"><h2>${title}</h2>${text}${extra||""}<div class="lbtns">${buttons}</div></div>`;
-  el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>({signin:licSignin,retry:licRetry,pcs:()=>api().open_target(licSite+"/account/"),buy:()=>api().open_target(licSite+"/#buy"),beta:()=>api().open_target(licSite+"/#classic")})[b.dataset.l]())}
+  el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>({signin:licSignin,retry:licRetry,pcs:()=>api().open_target(licSite+"/account/"),buy:()=>api().open_target(licSite+"/#buy"),beta:licFree})[b.dataset.l]())}
 function licHide(){const el=$("lic");if(el)el.remove();clearInterval(licTimer)}
 function licShow(s){LIC=s;if(!s||s.status==="ok"){licHide();if(s&&s.offline&&!$("licoff"))$("ver").parentElement.insertAdjacentHTML("beforeend",'<span class="licoff" id="licoff" title="Checked online at least every 3 days">offline</span>');return}
   const msg=s.message?`<p class="lmsg">${esc(s.message)}</p>`:"";
@@ -795,6 +795,7 @@ function licShow(s){LIC=s;if(!s||s.status==="ok"){licHide();if(s&&s.offline&&!$(
   licPrefetch();
   licBox("Activate Ank1 Toolkit on this PC",`<p>Sign in with the email you bought the toolkit with. One purchase works on one PC.</p>${msg}`,
     `<button class="btn pri" data-l="signin">Sign in</button><button class="btn" data-l="beta">Use the free Beta</button>`)}
+async function licFree(){licBox("Opening the free Beta...","<p>One moment.</p>","");const r=await api().license_free();if(!r||!r.ok)licBox("Could not open the free Beta",`<p>${esc((r&&r.error)||"")}</p>`,`<button class="btn" data-l="retry">Back</button>`)}
 async function licRetry(){licBox("Checking your licence...","<p>One moment.</p>","");licShow(await api().license_check())}
 /* the sign-in code is asked for as soon as the activation screen shows, so "Sign in" opens the browser at once */
 let licPre=null,licPreAt=0;
@@ -908,7 +909,8 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key.toLowerCase()==="k")
   if(e.key==="Escape"){if($("modal").classList.contains("show"))return;$("q").value="";q="";place();render(false);$("q").blur()}});
 
 window.addEventListener("pywebviewready",async()=>{const i=await api().init(true);S=i;$("ver").textContent="v"+i.version;
-  if(!i.mini||EDITION!=="Pro"){$("ver").insertAdjacentHTML("afterend",`<span class="plan${EDITION==="Pro"?" pro":""}" title="Your plan: ${EDITION}">${{"Toolkit plan":"Toolkit","Free beta":"Free"}[EDITION]||EDITION}</span>`);document.title="Ank1 Toolkit · "+EDITION}
+  if(i.free){if(EDITION!=="Pro")$("ver").insertAdjacentHTML("afterend",'<span class="plan" title="The free Beta: 20 tweaks, System and Windows commands">Free</span>');document.title="Ank1 Toolkit · Free beta"}
+  else if(!i.mini||EDITION!=="Pro"){$("ver").insertAdjacentHTML("afterend",`<span class="plan${EDITION==="Pro"?" pro":""}" title="Your plan: ${EDITION}">${{"Toolkit plan":"Toolkit","Free beta":"Free"}[EDITION]||EDITION}</span>`);document.title="Ank1 Toolkit · "+EDITION}
   document.querySelector(".nm").textContent="Ank1 Toolkit";
   $("q").placeholder=`Search ${i.tweaks.length} tweaks and ${i.commands.length} commands`;
   const a=$("adm"),adm=i.admin||!!window.__ank1_demo;a.classList.toggle("off",!adm);a.querySelector("span").textContent=adm?"Administrator":"Not elevated";

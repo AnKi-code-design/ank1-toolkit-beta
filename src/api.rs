@@ -103,6 +103,15 @@ pub fn call(ctx: &Ctx, name: &str, args: &[Value]) -> Value {
         "license_signin" => crate::license::signin_start(),
         #[cfg(feature = "license")]
         "license_poll" => crate::license::signin_poll(),
+        // "Use the free Beta": start this same exe in free mode and close this window (nothing is downloaded)
+        #[cfg(feature = "license")]
+        "license_free" => match std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg("--free").spawn()) {
+            Ok(_) => {
+                (ctx.win_cmd)("close");
+                json!({ "ok": true })
+            }
+            Err(e) => json!({ "ok": false, "error": e.to_string() }),
+        },
         "minimize" => {
             (ctx.win_cmd)("min");
             Value::Null
@@ -133,7 +142,7 @@ fn init(fast: bool) -> Value {
     json!({
         "admin": win::is_admin(), "version": engine::VERSION, "cats": e.cats, "info": e.info,
         "gpus": engine::gpu_names(), "tweaks": tweaks, "stale": stale, "commands": cmds,
-        "mini": e.mini, "native": true,
+        "mini": e.mini, "free": e.free, "native": true,
     })
 }
 

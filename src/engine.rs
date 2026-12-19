@@ -19,6 +19,8 @@ pub type Log<'a> = &'a dyn Fn(&str, &str);
 
 pub struct Engine {
     pub mini: bool,
+    /// the free Beta inside a paid build (`--free`): its 20 tweaks, no tools, no licence
+    pub free: bool,
     pub cats: Vec<String>,
     pub info: Value,
     pub tweaks: Vec<Value>,
@@ -47,18 +49,20 @@ fn cache_file() -> String {
     format!("{}\\{name}", win::local_data())
 }
 
-pub fn load(mini: bool) {
+pub fn load(mini: bool, free: bool) {
     let d = json::parse(data::TWEAKS);
     let mut cats: Vec<String> = json::arr(d.g("cats")).iter().map(json::to_s).collect();
     let info = d.g("info").clone();
     let mut tweaks: Vec<Value> = json::arr(d.g("tweaks"));
     if mini {
-        let ids: HashSet<String> = json::arr(d.g("mini")).iter().map(json::to_s).collect();
+        // free mode uses the Beta's list when the build has one (Toolkit), else the Mini list (Pro, Beta)
+        let key = if free && !d.g("beta").is_null() { "beta" } else { "mini" };
+        let ids: HashSet<String> = json::arr(d.g(key)).iter().map(json::to_s).collect();
         tweaks.retain(|t| ids.contains(&t.s("id")));
         cats.retain(|c| tweaks.iter().any(|t| &t.s("cat") == c));
     }
     let by_id = tweaks.iter().map(|t| (t.s("id"), t.clone())).collect();
-    let _ = ENGINE.set(Engine { mini, cats, info, tweaks, by_id });
+    let _ = ENGINE.set(Engine { mini, free, cats, info, tweaks, by_id });
 }
 
 fn ops(t: &Value) -> Vec<Value> {

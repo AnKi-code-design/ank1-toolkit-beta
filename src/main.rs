@@ -20,9 +20,15 @@ use std::time::Instant;
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // --free: the free Beta, started from the activation screen of a paid build ("Use the free Beta")
+    let free = args.iter().any(|a| a == "--free");
+    #[cfg(feature = "license")]
+    if free {
+        license::set_free();
+    }
     let mini = true; // this edition always runs its own tweak set
 
-    engine::load(mini);
+    engine::load(mini, free);
     commands::load();
 
     // ---- test modes (no window): compare with the Python/C# versions

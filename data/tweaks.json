@@ -45,6 +45,28 @@
   "pf_hung",
   "pf_hover"
  ],
+ "beta": [
+  "copilot",
+  "telemetry",
+  "websearch",
+  "gamemode",
+  "gamedvr",
+  "hags",
+  "powerplan",
+  "powerthrottle",
+  "classicmenu",
+  "fileext",
+  "endtask",
+  "startupdelay",
+  "mmprofile",
+  "prio",
+  "mouse",
+  "sticky",
+  "gm_shadercache",
+  "tcpnodelay",
+  "pf_hung",
+  "pf_hover"
+ ],
  "tweaks": [
   {
    "id": "copilot",
