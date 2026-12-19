@@ -790,6 +790,8 @@ function licShow(s){LIC=s;if(!s||s.status==="ok"){licHide();if(s&&s.offline&&!$(
   if(s.status==="far")return licBox("In use on another PC",msg+who,`<button class="btn pri" data-l="retry">Try again</button><button class="btn" data-l="pcs">Manage my PCs</button>`);
   if(s.status==="refused")return licBox("This PC can't be activated",msg,`<button class="btn pri" data-l="pcs">Manage my PCs</button><button class="btn" data-l="signin">Try again</button>`);
   if(s.status==="noplan")return licBox("No licence for this app",msg+who,`<button class="btn pri" data-l="buy">See the plans</button><button class="btn" data-l="beta">Use the free Beta</button><button class="btn" data-l="signin">Use another account</button>`);
+  if(s.status==="hardware")return licBox("This licence belongs to another PC",msg+who,`<button class="btn pri" data-l="pcs">Manage my PC</button><button class="btn" data-l="beta">Use the free Beta</button>`);
+  if(s.status==="update")return licBox("Update Ank1 Toolkit",msg+who,`<button class="btn pri" data-l="pcs">Download the latest</button>`);
   if(s.status==="offline")return licBox("Can't check your licence",msg,`<button class="btn pri" data-l="retry">Try again</button>`);
   if(s.status==="revoked")return licBox("Licence cancelled",msg,`<button class="btn" data-l="buy">Contact and plans</button>`);
   licPrefetch();

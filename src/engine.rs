@@ -129,7 +129,12 @@ pub fn status(tw: &Value) -> Option<bool> {
     let mut res: Vec<Option<bool>> = Vec::new();
     for op in ops(tw) {
         let r = match op.s("k").as_str() {
-            "reg" => Some(win::reg_is(&op.s("h"), &op.s("p"), &op.s("n"), op.long("t"), op.g("v"))),
+            // "win_default": Windows already behaves like this when the value isn't set (a fresh PC has Game Mode on
+            // with no AutoGameModeEnabled value), so a missing value counts as on instead of off
+            "reg" => Some(
+                win::reg_is(&op.s("h"), &op.s("p"), &op.s("n"), op.long("t"), op.g("v"))
+                    || (op.g("win_default").as_bool() == Some(true) && !win::reg_get(&op.s("h"), &op.s("p"), &op.s("n")).0),
+            ),
             "gpu" => {
                 let keys = gpu_keys(&op.s("vendor"));
                 if keys.is_empty() {

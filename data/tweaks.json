@@ -196,7 +196,8 @@
      "p": "Software\\Microsoft\\GameBar",
      "n": "AutoGameModeEnabled",
      "t": 4,
-     "v": 1
+     "v": 1,
+     "win_default": true
     }
    ]
   },

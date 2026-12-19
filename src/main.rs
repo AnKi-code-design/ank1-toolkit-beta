@@ -38,6 +38,11 @@ fn main() {
     if args.len() >= 3 && args[0] == "--cycle" {
         return cycle(&args[1], &args[2]);
     }
+    #[cfg(feature = "license")]
+    if args.len() >= 2 && args[0] == "--hw-id" {
+        let _ = std::fs::write(&args[1], license::hardware_id()); // test: the hardware hash the site sees
+        return;
+    }
     if args.len() >= 4 && args[0] == "--call" {
         return call_api(&args[1], &args[2], &args[3]);
     }
