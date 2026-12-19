@@ -1,0 +1,1642 @@
+[
+ {
+  "id": "c0",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Settings",
+  "cmd": "ms-settings:",
+  "desc": "Open the Settings app.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c1",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Control Panel",
+  "cmd": "control",
+  "desc": "The classic Control Panel.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c2",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "System Properties",
+  "cmd": "sysdm.cpl",
+  "desc": "Computer name, System Restore, remote access, advanced system settings.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c3",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Environment variables",
+  "cmd": "rundll32.exe sysdm.cpl,EditEnvironmentVariables",
+  "desc": "Edit PATH and other environment variables.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c4",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Windows version",
+  "cmd": "winver",
+  "desc": "Shows the exact Windows version and build.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c5",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "System Information",
+  "cmd": "msinfo32",
+  "desc": "Every hardware and software detail of this PC.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c6",
+  "cat": "General Configuration",
+  "kind": "cmd",
+  "name": "System summary",
+  "cmd": "systeminfo",
+  "desc": "Install date, last boot, RAM, installed updates and network cards.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c7",
+  "cat": "General Configuration",
+  "kind": "reg",
+  "name": "Windows edition and build",
+  "cmd": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+  "desc": "Edition, build number and registered owner.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c14",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Personalization",
+  "cmd": "ms-settings:personalization",
+  "desc": "Background, colors, themes, lock screen.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c15",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Taskbar settings",
+  "cmd": "ms-settings:taskbar",
+  "desc": "Taskbar items, alignment and behaviour.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c16",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "All settings (God Mode)",
+  "cmd": "shell:::{ED7BA470-8E54-465E-825C-99712043E01C}",
+  "desc": "One folder with every Control Panel setting.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c17",
+  "cat": "Interface Tweaks",
+  "kind": "ps",
+  "name": "Restart Explorer",
+  "cmd": "Stop-Process -Name explorer -Force",
+  "desc": "Reloads the taskbar and desktop; Windows starts Explorer again by itself.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c18",
+  "cat": "Interface Tweaks",
+  "kind": "reg",
+  "name": "Explorer and taskbar settings",
+  "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+  "desc": "Where most taskbar and Explorer options live.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c19",
+  "cat": "Interface Tweaks",
+  "kind": "reg",
+  "name": "Desktop settings",
+  "cmd": "HKCU\\Control Panel\\Desktop",
+  "desc": "Menu delay, wallpaper and window behaviour.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c20",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Folder options",
+  "cmd": "control folders",
+  "desc": "Hidden files, file extensions, how folders open.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c21",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Startup folder",
+  "cmd": "shell:startup",
+  "desc": "Shortcuts here start when you sign in.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c22",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "All apps",
+  "cmd": "shell:appsfolder",
+  "desc": "Every installed app, including Store apps.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c23",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Send To folder",
+  "cmd": "shell:sendto",
+  "desc": "Add or remove items in the right-click Send to menu.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c24",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "AppData folder",
+  "cmd": "%appdata%",
+  "desc": "Where apps keep settings and saves.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c25",
+  "cat": "File Explorer",
+  "kind": "reg",
+  "name": "User folder locations",
+  "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders",
+  "desc": "Where Desktop, Documents and Downloads really point to.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c29",
+  "cat": "Boot & Sign-in",
+  "kind": "run",
+  "name": "System Configuration",
+  "cmd": "msconfig",
+  "desc": "Boot options and safe mode.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c30",
+  "cat": "Boot & Sign-in",
+  "kind": "run",
+  "name": "User accounts (auto sign-in)",
+  "cmd": "netplwiz",
+  "desc": "Manage accounts; untick the password box for automatic sign-in.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c31",
+  "cat": "Boot & Sign-in",
+  "kind": "run",
+  "name": "Sign-in options",
+  "cmd": "ms-settings:signinoptions",
+  "desc": "PIN, password, Windows Hello.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c32",
+  "cat": "Boot & Sign-in",
+  "kind": "run",
+  "name": "Startup apps",
+  "cmd": "ms-settings:startupapps",
+  "desc": "Which apps start with Windows.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c33",
+  "cat": "Boot & Sign-in",
+  "kind": "cmd",
+  "name": "Boot entries",
+  "cmd": "bcdedit /enum",
+  "desc": "Lists the boot menu entries (read only).",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c34",
+  "cat": "Boot & Sign-in",
+  "kind": "cmd",
+  "name": "Restart to advanced startup",
+  "cmd": "shutdown /r /o /t 0",
+  "desc": "Restarts now into the recovery menu (safe mode, startup repair).",
+  "admin": false,
+  "confirm": true
+ },
+ {
+  "id": "c35",
+  "cat": "Boot & Sign-in",
+  "kind": "cmd",
+  "name": "Restart into BIOS / UEFI",
+  "cmd": "shutdown /r /fw /t 0",
+  "desc": "Restarts now straight into the firmware setup.",
+  "admin": true,
+  "confirm": true
+ },
+ {
+  "id": "c36",
+  "cat": "Boot & Sign-in",
+  "kind": "reg",
+  "name": "Sign-in settings",
+  "cmd": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+  "desc": "Shell, auto sign-in and sign-in behaviour.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c37",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Privacy settings",
+  "cmd": "ms-settings:privacy",
+  "desc": "All privacy and permission settings.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c38",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Camera access",
+  "cmd": "ms-settings:privacy-webcam",
+  "desc": "Which apps may use the camera.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c39",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Microphone access",
+  "cmd": "ms-settings:privacy-microphone",
+  "desc": "Which apps may use the microphone.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c40",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Location access",
+  "cmd": "ms-settings:privacy-location",
+  "desc": "Which apps may see your location.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c41",
+  "cat": "Privacy",
+  "kind": "ps",
+  "name": "Telemetry tasks",
+  "cmd": "Get-ScheduledTask -TaskPath '\\Microsoft\\Windows\\Application Experience\\' | Select-Object TaskName, State",
+  "desc": "Shows whether the app-compatibility telemetry tasks are on.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c42",
+  "cat": "Privacy",
+  "kind": "reg",
+  "name": "Data collection policy",
+  "cmd": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+  "desc": "Telemetry level set by policy (if any).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c43",
+  "cat": "Performance",
+  "kind": "run",
+  "name": "Task Manager",
+  "cmd": "taskmgr",
+  "desc": "Running apps, CPU, memory, disk.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c44",
+  "cat": "Performance",
+  "kind": "run",
+  "name": "Resource Monitor",
+  "cmd": "resmon",
+  "desc": "Exactly which process uses disk, network or memory.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c45",
+  "cat": "Performance",
+  "kind": "run",
+  "name": "Performance options",
+  "cmd": "SystemPropertiesPerformance",
+  "desc": "Visual effects and virtual memory (page file).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c46",
+  "cat": "Performance",
+  "kind": "run",
+  "name": "Services",
+  "cmd": "services.msc",
+  "desc": "Start, stop and set the start type of services.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c47",
+  "cat": "Performance",
+  "kind": "run",
+  "name": "System health report",
+  "cmd": "perfmon /report",
+  "desc": "A 60-second report that flags performance problems.",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c48",
+  "cat": "Performance",
+  "kind": "ps",
+  "name": "Top processes",
+  "cmd": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name, Id, CPU, @{n='RAM MB';e={[math]::Round($_.WorkingSet64/1MB)}}",
+  "desc": "The 15 processes that used the most CPU, with their memory.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c49",
+  "cat": "Performance",
+  "kind": "reg",
+  "name": "CPU priority setting",
+  "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+  "desc": "How Windows splits CPU time between the active app and the rest.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c50",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "Game Mode",
+  "cmd": "ms-settings:gaming-gamemode",
+  "desc": "Turn Game Mode on or off.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c51",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "Graphics settings",
+  "cmd": "ms-settings:display-advancedgraphics",
+  "desc": "Per-app GPU choice, HAGS, windowed-game optimizations.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c52",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "DirectX Diagnostic",
+  "cmd": "dxdiag",
+  "desc": "DirectX version, GPU and driver details.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c53",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "Game controllers",
+  "cmd": "joy.cpl",
+  "desc": "Test and calibrate controllers.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c54",
+  "cat": "Gaming",
+  "kind": "ps",
+  "name": "GPU and refresh rate",
+  "cmd": "Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion, CurrentRefreshRate, VideoModeDescription",
+  "desc": "Your graphics cards, driver versions and current refresh rate.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c55",
+  "cat": "Gaming",
+  "kind": "reg",
+  "name": "Per-app GPU preferences",
+  "cmd": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+  "desc": "The GPU choice and DirectX flags saved per game.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c56",
+  "cat": "Gaming",
+  "kind": "reg",
+  "name": "Game DVR / fullscreen settings",
+  "cmd": "HKCU\\System\\GameConfigStore",
+  "desc": "Fullscreen optimization and Game DVR switches.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c65",
+  "cat": "Power",
+  "kind": "run",
+  "name": "Power options",
+  "cmd": "powercfg.cpl",
+  "desc": "Choose or edit the power plan.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c66",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "List power plans",
+  "cmd": "powercfg /list",
+  "desc": "All power plans; the active one has a *.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c67",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "Add Ultimate Performance plan",
+  "cmd": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+  "desc": "Adds the hidden Ultimate Performance plan to Power options.",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c68",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "What keeps the PC awake",
+  "cmd": "powercfg /requests",
+  "desc": "Apps and drivers that block sleep or the screen turning off.",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c69",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "What woke the PC",
+  "cmd": "powercfg /lastwake",
+  "desc": "The device that last woke the PC from sleep.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c70",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "Energy report",
+  "cmd": "powercfg /energy /output \"%TEMP%\\energy-report.html\" && start \"\" \"%TEMP%\\energy-report.html\"",
+  "desc": "Watches the PC for 60 s and opens a report of power problems.",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c71",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "Battery report (laptops)",
+  "cmd": "powercfg /batteryreport /output \"%TEMP%\\battery-report.html\" && start \"\" \"%TEMP%\\battery-report.html\"",
+  "desc": "Battery wear and usage history.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c72",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Mouse properties",
+  "cmd": "main.cpl",
+  "desc": "Pointer speed, Enhance pointer precision, buttons.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c73",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Sound devices",
+  "cmd": "mmsys.cpl",
+  "desc": "Playback and recording devices, formats, exclusive mode.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c74",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Sound settings",
+  "cmd": "ms-settings:sound",
+  "desc": "Output and input device, volume mixer.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c75",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "On-screen keyboard",
+  "cmd": "osk",
+  "desc": "A keyboard you click with the mouse.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c76",
+  "cat": "Input & Audio",
+  "kind": "ps",
+  "name": "Audio devices",
+  "cmd": "Get-PnpDevice -Class AudioEndpoint -PresentOnly | Select-Object FriendlyName, Status",
+  "desc": "Every speaker and microphone Windows sees.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c77",
+  "cat": "Input & Audio",
+  "kind": "reg",
+  "name": "Mouse settings",
+  "cmd": "HKCU\\Control Panel\\Mouse",
+  "desc": "Speed, acceleration curve, double-click time.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c78",
+  "cat": "Input & Audio",
+  "kind": "reg",
+  "name": "Keyboard settings",
+  "cmd": "HKCU\\Control Panel\\Keyboard",
+  "desc": "Repeat delay and repeat rate.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c79",
+  "cat": "Network",
+  "kind": "run",
+  "name": "Network adapters",
+  "cmd": "ncpa.cpl",
+  "desc": "All adapters: IP settings, DNS, enable/disable.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c80",
+  "cat": "Network",
+  "kind": "run",
+  "name": "Network status",
+  "cmd": "ms-settings:network-status",
+  "desc": "Connection status and network reset.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c81",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "IP configuration",
+  "cmd": "ipconfig /all",
+  "desc": "IP address, gateway, DNS servers and MAC of every adapter.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c82",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Flush DNS cache",
+  "cmd": "ipconfig /flushdns",
+  "desc": "Fixes sites that don't load after a DNS change.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c83",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Ping test",
+  "cmd": "ping -n 20 1.1.1.1",
+  "desc": "20 pings to Cloudflare: latency and lost packets.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c84",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Trace route",
+  "cmd": "tracert 1.1.1.1",
+  "desc": "Every hop between you and the internet; shows where lag starts.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c85",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "DNS lookup",
+  "cmd": "nslookup google.com",
+  "desc": "Which DNS server answers and what it returns.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c86",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Open connections",
+  "cmd": "netstat -ano",
+  "desc": "Every connection and listening port with its process ID.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c87",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Wi-Fi signal and speed",
+  "cmd": "netsh wlan show interfaces",
+  "desc": "Signal strength, channel and link speed.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c88",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Saved Wi-Fi networks",
+  "cmd": "netsh wlan show profiles",
+  "desc": "Every Wi-Fi network this PC remembers.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c89",
+  "cat": "Network",
+  "kind": "ps",
+  "name": "Test a website port",
+  "cmd": "Test-NetConnection google.com -Port 443",
+  "desc": "Checks that a site is reachable over HTTPS.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c90",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Reset network stack",
+  "cmd": "netsh winsock reset && netsh int ip reset",
+  "desc": "Fixes broken internet after malware or VPN software. Restart afterwards.",
+  "admin": true,
+  "confirm": true
+ },
+ {
+  "id": "c91",
+  "cat": "Network",
+  "kind": "reg",
+  "name": "TCP/IP settings",
+  "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+  "desc": "Host name and TCP/IP options.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c144",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "About this PC",
+  "cmd": "ms-settings:about",
+  "desc": "Device name, specs and Windows edition.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c145",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Windows Tools",
+  "cmd": "control /name Microsoft.AdministrativeTools",
+  "desc": "Folder with every admin tool (Event Viewer, Services, …).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c146",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Advanced system settings",
+  "cmd": "SystemPropertiesAdvanced",
+  "desc": "Performance, user profiles, startup and recovery.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c147",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Rename this PC",
+  "cmd": "SystemPropertiesComputerName",
+  "desc": "Change the computer name and workgroup.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c148",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Date and time",
+  "cmd": "timedate.cpl",
+  "desc": "Classic date, time and time zone window.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c149",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Region formats",
+  "cmd": "intl.cpl",
+  "desc": "Date, time and number formats.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c150",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Activation",
+  "cmd": "ms-settings:activation",
+  "desc": "Windows activation status and product key.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c151",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Character Map",
+  "cmd": "charmap",
+  "desc": "Find and copy special characters.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c152",
+  "cat": "General Configuration",
+  "kind": "ps",
+  "name": "Install date and last boot",
+  "cmd": "Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, InstallDate, LastBootUpTime",
+  "desc": "When Windows was installed and when the PC last started.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c153",
+  "cat": "General Configuration",
+  "kind": "cmd",
+  "name": "Activation expiry",
+  "cmd": "cscript //nologo %windir%\\System32\\slmgr.vbs /xpr",
+  "desc": "Whether Windows is permanently activated.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c154",
+  "cat": "General Configuration",
+  "kind": "reg",
+  "name": "System environment variables",
+  "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment",
+  "desc": "PATH and other variables for all users.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c161",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Start menu settings",
+  "cmd": "ms-settings:personalization-start",
+  "desc": "Layout, recommendations, folders next to Power.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c162",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Themes",
+  "cmd": "ms-settings:themes",
+  "desc": "Themes and desktop icon settings.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c163",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Lock screen",
+  "cmd": "ms-settings:lockscreen",
+  "desc": "Lock screen picture and status.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c164",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Fonts",
+  "cmd": "ms-settings:fonts",
+  "desc": "Installed fonts; drop files here to install.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c165",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Night light",
+  "cmd": "ms-settings:nightlight",
+  "desc": "Warmer colours at night, schedule.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c166",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Multitasking (Snap)",
+  "cmd": "ms-settings:multitasking",
+  "desc": "Snap layouts, Alt+Tab, title-bar shake.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c167",
+  "cat": "Interface Tweaks",
+  "kind": "run",
+  "name": "Desktop icons",
+  "cmd": "rundll32 shell32.dll,Control_RunDLL desk.cpl,,0",
+  "desc": "Show This PC, Recycle Bin and others on the desktop.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c168",
+  "cat": "Interface Tweaks",
+  "kind": "reg",
+  "name": "Dark mode switches",
+  "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+  "desc": "AppsUseLightTheme / SystemUsesLightTheme, transparency.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c169",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Folder options: View tab",
+  "cmd": "rundll32 shell32.dll,Options_RunDLL 7",
+  "desc": "Straight to hidden files, extensions and other view options.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c170",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Indexing options",
+  "cmd": "control /name Microsoft.IndexingOptions",
+  "desc": "Which folders Windows Search indexes; rebuild the index.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c171",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Downloads",
+  "cmd": "shell:downloads",
+  "desc": "Your Downloads folder.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c172",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Recent items",
+  "cmd": "shell:recent",
+  "desc": "Shortcuts to files you opened lately.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c173",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Local AppData folder",
+  "cmd": "shell:local appdata",
+  "desc": "AppData\\Local: caches, game configs, browser profiles.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c174",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Startup folder (all users)",
+  "cmd": "shell:common startup",
+  "desc": "Programs here start for every user.",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c175",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Recycle Bin",
+  "cmd": "shell:recyclebinfolder",
+  "desc": "Open the Recycle Bin.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c176",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "Default save locations",
+  "cmd": "ms-settings:savelocations",
+  "desc": "Where new documents, music and apps are saved.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c180",
+  "cat": "Boot & Sign-in",
+  "kind": "run",
+  "name": "Recovery options",
+  "cmd": "ms-settings:recovery",
+  "desc": "Reset this PC, advanced startup, go back.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c181",
+  "cat": "Boot & Sign-in",
+  "kind": "run",
+  "name": "Other users",
+  "cmd": "ms-settings:otherusers",
+  "desc": "Add or remove accounts on this PC.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c182",
+  "cat": "Boot & Sign-in",
+  "kind": "run",
+  "name": "Dynamic lock",
+  "cmd": "ms-settings:signinoptions-dynamiclock",
+  "desc": "Lock the PC when your phone walks away.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c183",
+  "cat": "Boot & Sign-in",
+  "kind": "ps",
+  "name": "Startups and crashes",
+  "cmd": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=12,13,6008} -MaxEvents 20 | Format-Table TimeCreated, Id, Message -Wrap",
+  "desc": "Recent starts (12), shutdowns (13) and unexpected shutdowns (6008).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c184",
+  "cat": "Boot & Sign-in",
+  "kind": "reg",
+  "name": "Programs started at sign-in (you)",
+  "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+  "desc": "Startup entries for your account.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c185",
+  "cat": "Boot & Sign-in",
+  "kind": "reg",
+  "name": "Programs started at sign-in (all users)",
+  "cmd": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+  "desc": "Startup entries for every account.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c186",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Diagnostics & feedback",
+  "cmd": "ms-settings:privacy-feedback",
+  "desc": "How much diagnostic data is sent; delete it.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c187",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "General privacy",
+  "cmd": "ms-settings:privacy-general",
+  "desc": "Advertising ID, tracking app launches, suggestions.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c188",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Activity history",
+  "cmd": "ms-settings:privacy-activityhistory",
+  "desc": "Clear and stop activity history.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c189",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Speech privacy",
+  "cmd": "ms-settings:privacy-speech",
+  "desc": "Online speech recognition on or off.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c190",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "App diagnostics",
+  "cmd": "ms-settings:privacy-appdiagnostics",
+  "desc": "Which apps may read info about other apps.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c191",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Search permissions",
+  "cmd": "ms-settings:search-permissions",
+  "desc": "SafeSearch, cloud search, search history.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c192",
+  "cat": "Privacy",
+  "kind": "reg",
+  "name": "App permission history",
+  "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore",
+  "desc": "Per-app camera, microphone and location access, with last-used times.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c193",
+  "cat": "Performance",
+  "kind": "run",
+  "name": "Performance Monitor",
+  "cmd": "perfmon.msc",
+  "desc": "Live counters and data collector sets.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c194",
+  "cat": "Performance",
+  "kind": "ps",
+  "name": "RAM sticks and speed",
+  "cmd": "Get-CimInstance Win32_PhysicalMemory | Select-Object Manufacturer, PartNumber, @{n='GB';e={$_.Capacity/1GB}}, Speed, ConfiguredClockSpeed",
+  "desc": "Each memory stick and the speed it runs at (shows if XMP/EXPO is on).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c195",
+  "cat": "Performance",
+  "kind": "ps",
+  "name": "CPU and memory, live",
+  "cmd": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 1 -MaxSamples 10",
+  "desc": "CPU use and free memory every second for 10 seconds.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c196",
+  "cat": "Performance",
+  "kind": "ps",
+  "name": "Page file use",
+  "cmd": "Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage",
+  "desc": "Page file size and how much of it is used (MB).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c197",
+  "cat": "Performance",
+  "kind": "cmd",
+  "name": "Services inside each process",
+  "cmd": "tasklist /svc",
+  "desc": "Which services run inside every svchost.exe.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c198",
+  "cat": "Performance",
+  "kind": "reg",
+  "name": "Memory and page file settings",
+  "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+  "desc": "Page file and memory manager options.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c199",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "Game Bar",
+  "cmd": "ms-settings:gaming-gamebar",
+  "desc": "Turn Xbox Game Bar and its shortcut on or off.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c200",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "Captures",
+  "cmd": "ms-settings:gaming-gamedvr",
+  "desc": "Background recording and capture quality.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c201",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "Display (refresh rate)",
+  "cmd": "ms-settings:display",
+  "desc": "Resolution, scale; Advanced display sets the refresh rate.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c202",
+  "cat": "Gaming",
+  "kind": "run",
+  "name": "Default graphics settings",
+  "cmd": "ms-settings:display-advancedgraphics-default",
+  "desc": "HAGS, optimizations for windowed games, Auto HDR.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c203",
+  "cat": "Gaming",
+  "kind": "cmd",
+  "name": "Active power plan",
+  "cmd": "powercfg /getactivescheme",
+  "desc": "Which power plan is in use right now.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c204",
+  "cat": "Gaming",
+  "kind": "reg",
+  "name": "Graphics driver settings",
+  "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+  "desc": "HwSchMode (HAGS) and GPU timeout (TDR) values.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c211",
+  "cat": "Power",
+  "kind": "run",
+  "name": "Power & sleep",
+  "cmd": "ms-settings:powersleep",
+  "desc": "Screen-off and sleep timers, power mode.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c212",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "Available sleep states",
+  "cmd": "powercfg /a",
+  "desc": "Which sleep modes this PC supports (S3, Modern Standby, hibernate).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c213",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "Devices that can wake the PC",
+  "cmd": "powercfg /devicequery wake_armed",
+  "desc": "Mouse, keyboard or network card allowed to wake the PC.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c214",
+  "cat": "Power",
+  "kind": "cmd",
+  "name": "Turn hibernation off",
+  "cmd": "powercfg /hibernate off",
+  "desc": "Deletes hiberfil.sys (frees several GB) and disables Fast Startup. Undo: powercfg /hibernate on.",
+  "admin": true,
+  "confirm": true
+ },
+ {
+  "id": "c215",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Mouse & touchpad",
+  "cmd": "ms-settings:mousetouchpad",
+  "desc": "Pointer speed, scrolling, touchpad gestures.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c216",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Keyboard properties",
+  "cmd": "control keyboard",
+  "desc": "Key repeat delay and repeat rate.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c217",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Sticky keys / keyboard accessibility",
+  "cmd": "ms-settings:easeofaccess-keyboard",
+  "desc": "Turn off the Shift x5 sticky-keys pop-up.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c218",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Typing",
+  "cmd": "ms-settings:typing",
+  "desc": "Autocorrect, text suggestions, touch keyboard.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c219",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Volume mixer",
+  "cmd": "ms-settings:apps-volume",
+  "desc": "Per-app volume and output device.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c220",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Classic volume mixer",
+  "cmd": "sndvol",
+  "desc": "The old per-app volume window.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c221",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Recording devices",
+  "cmd": "rundll32 shell32.dll,Control_RunDLL mmsys.cpl,,1",
+  "desc": "Microphones: levels, boost, default device.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c222",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Bluetooth & devices",
+  "cmd": "ms-settings:bluetooth",
+  "desc": "Pair headsets, controllers and mice.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c223",
+  "cat": "Input & Audio",
+  "kind": "ps",
+  "name": "Mice and keyboards",
+  "cmd": "Get-PnpDevice -Class Mouse, Keyboard -PresentOnly | Select-Object FriendlyName, Status",
+  "desc": "Every connected mouse and keyboard.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c224",
+  "cat": "Input & Audio",
+  "kind": "reg",
+  "name": "Sticky keys settings",
+  "cmd": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
+  "desc": "Flags value controls the sticky-keys shortcut.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c225",
+  "cat": "Network",
+  "kind": "run",
+  "name": "Advanced network settings",
+  "cmd": "ms-settings:network-advancedsettings",
+  "desc": "Adapters, data usage, network reset.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c226",
+  "cat": "Network",
+  "kind": "run",
+  "name": "Network and Sharing Center",
+  "cmd": "control /name Microsoft.NetworkAndSharingCenter",
+  "desc": "Classic network overview and sharing options.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c227",
+  "cat": "Network",
+  "kind": "run",
+  "name": "Proxy",
+  "cmd": "ms-settings:network-proxy",
+  "desc": "Check that no unexpected proxy is set.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c228",
+  "cat": "Network",
+  "kind": "run",
+  "name": "VPN",
+  "cmd": "ms-settings:network-vpn",
+  "desc": "Built-in VPN connections.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c229",
+  "cat": "Network",
+  "kind": "run",
+  "name": "Mobile hotspot",
+  "cmd": "ms-settings:network-mobilehotspot",
+  "desc": "Share this PC's internet.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c230",
+  "cat": "Network",
+  "kind": "run",
+  "name": "Edit hosts file",
+  "cmd": "notepad %windir%\\System32\\drivers\\etc\\hosts",
+  "desc": "Block or redirect sites by name.",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c231",
+  "cat": "Network",
+  "kind": "ps",
+  "name": "Adapters and link speed",
+  "cmd": "Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, LinkSpeed, MacAddress",
+  "desc": "Every adapter with its connection speed.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c232",
+  "cat": "Network",
+  "kind": "ps",
+  "name": "DNS servers in use",
+  "cmd": "Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object ServerAddresses | Select-Object InterfaceAlias, ServerAddresses",
+  "desc": "Which DNS servers each adapter uses.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c233",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "DNS cache contents",
+  "cmd": "ipconfig /displaydns",
+  "desc": "Names this PC has looked up recently.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c234",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Packet loss per hop",
+  "cmd": "pathping -n 1.1.1.1",
+  "desc": "Like tracert, but measures loss at every hop. Takes about 5 minutes.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c235",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "MTU per adapter",
+  "cmd": "netsh interface ipv4 show subinterfaces",
+  "desc": "Packet size (MTU) and traffic per adapter.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c236",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "MAC addresses",
+  "cmd": "getmac /v",
+  "desc": "Hardware address of every adapter.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c237",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Wi-Fi report",
+  "cmd": "netsh wlan show wlanreport && start \"\" \"%ProgramData%\\Microsoft\\Windows\\WlanReport\\wlan-report-latest.html\"",
+  "desc": "3 days of Wi-Fi disconnects and errors as a web page.",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c238",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "Renew IP address",
+  "cmd": "ipconfig /release && ipconfig /renew",
+  "desc": "Gets a fresh address from the router. Internet drops for a few seconds.",
+  "admin": false,
+  "confirm": true
+ },
+ {
+  "id": "c239",
+  "cat": "Network",
+  "kind": "reg",
+  "name": "Per-adapter TCP settings",
+  "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces",
+  "desc": "One key per adapter (where Nagle tweaks go).",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c287",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Clipboard history",
+  "cmd": "ms-settings:clipboard",
+  "desc": "Turn on Win+V clipboard history and sync.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c288",
+  "cat": "General Configuration",
+  "kind": "run",
+  "name": "Printers & scanners",
+  "cmd": "ms-settings:printers",
+  "desc": "Add, remove and set the default printer.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c289",
+  "cat": "General Configuration",
+  "kind": "cmd",
+  "name": "Sync the clock now",
+  "cmd": "w32tm /resync",
+  "desc": "Fixes a clock that is off (needs the Windows Time service running).",
+  "admin": true,
+  "confirm": false
+ },
+ {
+  "id": "c291",
+  "cat": "File Explorer",
+  "kind": "run",
+  "name": "AutoPlay",
+  "cmd": "ms-settings:autoplay",
+  "desc": "What happens when you plug in a USB stick or phone.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c292",
+  "cat": "Input & Audio",
+  "kind": "run",
+  "name": "Sound devices (Settings)",
+  "cmd": "ms-settings:sound-devices",
+  "desc": "Enable, disable and rename audio devices.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c293",
+  "cat": "Performance",
+  "kind": "run",
+  "name": "Animations and transparency",
+  "cmd": "ms-settings:easeofaccess-visualeffects",
+  "desc": "Turn off animations and transparency for a snappier feel.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c294",
+  "cat": "Privacy",
+  "kind": "run",
+  "name": "Inking & typing personalization",
+  "cmd": "ms-settings:privacy-speechtyping",
+  "desc": "Stop sending typing and handwriting data.",
+  "admin": false,
+  "confirm": false
+ },
+ {
+  "id": "c297",
+  "cat": "Network",
+  "kind": "cmd",
+  "name": "TCP global settings",
+  "cmd": "netsh int tcp show global",
+  "desc": "Receive window auto-tuning, RSS and other TCP options.",
+  "admin": false,
+  "confirm": false
+ }
+]

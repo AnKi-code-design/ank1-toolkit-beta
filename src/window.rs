@@ -1,0 +1,258 @@
+//! The borderless WebView2 window (port of MainForm.cs). The same ui.html runs unchanged: a small shim provides
+//! the window.pywebview.api / pywebviewready interface the page was written for, over wry's IPC channel.
+
+use crate::api::{self, Ctx};
+use crate::{data, json, win};
+use serde_json::Value;
+use tao::dpi::LogicalSize;
+use tao::event::{Event, StartCause, WindowEvent};
+use tao::event_loop::{ControlFlow, EventLoopBuilder};
+use tao::platform::windows::WindowBuilderExtWindows;
+use tao::window::WindowBuilder;
+use wry::WebViewBuilder;
+
+/// Work the event loop performs on the UI thread, posted from the IPC handler / worker threads.
+enum UserEvent {
+    Eval(String),
+    Win(String),
+}
+
+// The page calls window.pywebview.api.<name>(...) and waits for the answer; mousedown on a
+// .pywebview-drag-region moves the window (double-click maximizes), like pywebview's frameless mode.
+const SHIM: &str = r#"
+(() => {
+  let n = 0; const wait = {};
+  window.__ank1_reply = (d) => {
+    const w = wait[d.id]; if (!w) return; delete wait[d.id];
+    if ('e' in d) w[1](new Error(d.e)); else w[0](d.r);
+  };
+  window.pywebview = { api: new Proxy({}, { get: (_, m) => (...a) => new Promise((ok, bad) => {
+    const id = ++n; wait[id] = [ok, bad]; window.ipc.postMessage(JSON.stringify({ id, m, a })); }) }) };
+  document.addEventListener('mousedown', e => {
+    if (e.button !== 0 || !e.target.closest || !e.target.closest('.pywebview-drag-region')) return;
+    window.ipc.postMessage(JSON.stringify({ sys: e.detail === 2 ? 'max' : 'drag' }));
+  }, true);
+  window.addEventListener('DOMContentLoaded', () => {
+    window.ipc.postMessage(JSON.stringify({ sys: 'ready' }));   // the page is laid out: reveal the window (no white flash)
+    setTimeout(() => window.dispatchEvent(new Event('pywebviewready')), 0);
+  });
+})();
+"#;
+
+fn page_arg(args: &[String]) -> String {
+    args.iter().position(|a| a == "--page").and_then(|i| args.get(i + 1)).cloned().unwrap_or_default()
+}
+
+fn jstr(s: &str) -> String {
+    serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
+}
+
+pub fn run(mini: bool, args: &[String]) {
+    let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
+    let proxy = event_loop.create_proxy();
+
+    let window = WindowBuilder::new()
+        .with_title("Ank1 Toolkit · Free beta")
+        .with_decorations(false)
+        .with_undecorated_shadow(true) // drop shadow + native edge resize on a borderless window
+        .with_min_inner_size(LogicalSize::new(1020.0, 660.0))
+        .with_inner_size(LogicalSize::new(1240.0, 800.0))
+        // the icon compiled into the exe (resource 1): title/taskbar small icon, and the big one Alt+Tab shows
+        .with_window_icon(exe_icon(None))
+        .with_taskbar_icon(exe_icon(Some(64)))
+        .with_visible(false) // stay hidden until the page is laid out, so no white flash is ever shown
+        .build(&event_loop)
+        .expect("window");
+    center(&window);
+    dark_background(&window);
+
+    // Fallback: reveal the window after 3 s even if the page never signals readiness.
+    let show_proxy = proxy.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        let _ = show_proxy.send_event(UserEvent::Win("show".into()));
+    });
+
+    // Each page call runs on a worker thread (registry/PowerShell are slow); the reply is posted back as an Eval.
+    let ipc_proxy = proxy.clone();
+    let ipc = move |req: wry::http::Request<String>| {
+        let body = req.into_body();
+        let v = json::parse(&body);
+        if let Some(Value::String(sys)) = v.get("sys") {
+            let cmd = match sys.as_str() {
+                "max" => "max",
+                "ready" => "show",
+                _ => "drag",
+            };
+            let _ = ipc_proxy.send_event(UserEvent::Win(cmd.into()));
+            return;
+        }
+        let id = v.get("id").cloned().unwrap_or(Value::Null);
+        let name = json::to_s(v.get("m").unwrap_or(&Value::Null));
+        let a = json::arr(v.get("a").unwrap_or(&Value::Null));
+        let p = ipc_proxy.clone();
+        std::thread::spawn(move || {
+            let ev = p.clone();
+            let ctx = Ctx {
+                log: Box::new({
+                    let ev = ev.clone();
+                    move |m: &str, k: &str| {
+                        let _ = ev.send_event(UserEvent::Eval(format!("ui.log({},{})", jstr(m), jstr(k))));
+                    }
+                }),
+                js: Box::new({
+                    let ev = ev.clone();
+                    move |code: &str| {
+                        let _ = ev.send_event(UserEvent::Eval(code.to_string()));
+                    }
+                }),
+                win_cmd: Box::new({
+                    let ev = ev.clone();
+                    move |c: &str| {
+                        let _ = ev.send_event(UserEvent::Win(c.to_string()));
+                    }
+                }),
+                copy: Box::new(|t: &str| win::set_clipboard(t)),
+            };
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                #[cfg(feature = "shots")]
+                if crate::shots::active() {
+                    return crate::shots::call(&ctx, &name, &a);
+                }
+                // until this PC's licence is confirmed the page may only read (see license.rs)
+                #[cfg(feature = "license")]
+                if !crate::license::allowed(&name) {
+                    return serde_json::json!({ "ok": false, "error": "Activate this PC first: sign in with the email you bought the toolkit with." });
+                }
+                api::call(&ctx, &name, &a)
+            }));
+            let reply = match r {
+                Ok(val) => serde_json::json!({ "id": id, "r": val }),
+                Err(_) => serde_json::json!({ "id": id, "e": "internal error" }),
+            };
+            let _ = p.send_event(UserEvent::Eval(format!("window.__ank1_reply({})", json::dump(&reply))));
+        });
+    };
+
+    let devtools = args.iter().any(|a| a == "--devtools");
+    // WebView2 keeps its cache in %LOCALAPPDATA%\Ank1Toolkit\WebView2, not in a folder next to the exe,
+    // so the exe stays a single file wherever it is.
+    let mut web_context = wry::WebContext::new(Some(std::path::PathBuf::from(format!("{}\\WebView2", win::local_data()))));
+    let webview = WebViewBuilder::new(&window)
+        .with_web_context(&mut web_context)
+        // the page is served from ank1://localhost/ (http://ank1.localhost/ in WebView2) so its relative
+        // appicons/*.png links resolve to the logos embedded in the exe
+        .with_custom_protocol("ank1".into(), serve)
+        .with_url("ank1://localhost/")
+        .with_initialization_script(SHIM)
+        // --page "<name>" opens that page first (used to take screenshots of a tool page)
+        .with_initialization_script(&format!("window.__ank1_start = {}; window.__ank1_demo = {};", jstr(&page_arg(args)), args.iter().any(|a| a == "--demo")))
+        .with_ipc_handler(ipc)
+        .with_background_color((17, 18, 20, 255))
+        .with_devtools(devtools)
+        .build()
+        .expect("webview");
+
+    #[cfg(feature = "shots")]
+    if crate::shots::active() {
+        let (js, w) = (proxy.clone(), proxy.clone());
+        crate::shots::drive(move |c| drop(js.send_event(UserEvent::Eval(c))), move |c| drop(w.send_event(UserEvent::Win(c))));
+    }
+
+    let mut maxed = false;
+    event_loop.run(move |event, _, control_flow| {
+        let _keep = &web_context; // the context must live as long as the webview
+        *control_flow = ControlFlow::Wait;
+        match event {
+            Event::NewEvents(StartCause::Init) => {}
+            Event::UserEvent(UserEvent::Eval(js)) => {
+                let _ = webview.evaluate_script(&js);
+            }
+            Event::UserEvent(UserEvent::Win(c)) => match c.as_str() {
+                "show" => {
+                    if !window.is_visible() {
+                        window.set_visible(true);
+                        window.set_focus();
+                    }
+                }
+                "min" => window.set_minimized(true),
+                "max" => {
+                    maxed = !maxed;
+                    window.set_maximized(maxed);
+                }
+                "drag" => {
+                    let _ = window.drag_window();
+                }
+                "close" => {
+                    window.set_visible(false); // hide first: tearing WebView2 down in a visible window flashes white
+                    #[cfg(feature = "license")]
+                    crate::license::release(); // free the licence for the next start
+                    *control_flow = ControlFlow::Exit;
+                }
+                #[cfg(feature = "shots")]
+                "shot-size" => {
+                    use tao::platform::windows::WindowExtWindows;
+                    window.set_visible(true);
+                    crate::shots::size(window.hwnd());
+                }
+                #[cfg(feature = "shots")]
+                c if c.starts_with("shot|") => {
+                    use tao::platform::windows::WindowExtWindows;
+                    crate::shots::capture(window.hwnd(), &c[5..]);
+                }
+                _ => {}
+            },
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
+                window.set_visible(false);
+                #[cfg(feature = "license")]
+                crate::license::release();
+                *control_flow = ControlFlow::Exit;
+            }
+            _ => {}
+        }
+    });
+}
+
+/// Answers the page's requests: "/" is the UI, "/appicons/<id>.png" a catalog logo; anything else is 404.
+fn serve(req: wry::http::Request<Vec<u8>>) -> wry::http::Response<std::borrow::Cow<'static, [u8]>> {
+    use std::borrow::Cow;
+    let path = req.uri().path().trim_start_matches('/').to_string();
+    let (status, mime, body): (u16, &str, Cow<'static, [u8]>) = if path.is_empty() || path == "index.html" {
+        (200, "text/html; charset=utf-8", Cow::Borrowed(data::UI_HTML.as_bytes()))
+    } else if let Some(png) = path.strip_prefix("appicons/").and_then(data::app_icon) {
+        (200, "image/png", Cow::Borrowed(png))
+    } else {
+        (404, "text/plain", Cow::Borrowed(b"not found".as_slice()))
+    };
+    wry::http::Response::builder().status(status).header("Content-Type", mime).header("Cache-Control", "max-age=86400").body(body).unwrap()
+}
+
+/// Paint the window's own background in the app colour. Windows fills an unpainted window with the class
+/// brush (white by default) for a frame or two before WebView2 draws: that is the white blink.
+fn dark_background(window: &tao::window::Window) {
+    use tao::platform::windows::WindowExtWindows;
+    use windows::Win32::Foundation::{COLORREF, HWND};
+    use windows::Win32::Graphics::Gdi::{CreateSolidBrush, InvalidateRect};
+    use windows::Win32::UI::WindowsAndMessaging::{SetClassLongPtrW, GCLP_HBRBACKGROUND};
+    let hwnd = HWND(window.hwnd() as *mut _);
+    unsafe {
+        let brush = CreateSolidBrush(COLORREF(0x0014_1211)); // RGB(17, 18, 20) as 0x00BBGGRR
+        SetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND, brush.0 as isize);
+        let _ = InvalidateRect(hwnd, None, true);
+    }
+}
+
+fn exe_icon(size: Option<u32>) -> Option<tao::window::Icon> {
+    use tao::platform::windows::IconExtWindows;
+    tao::window::Icon::from_resource(1, size.map(|n| tao::dpi::PhysicalSize::new(n, n))).ok()
+}
+
+fn center(window: &tao::window::Window) {
+    if let Some(mon) = window.current_monitor() {
+        let ms = mon.size();
+        let ws = window.outer_size();
+        let x = mon.position().x + ((ms.width as i32 - ws.width as i32) / 2).max(0);
+        let y = mon.position().y + ((ms.height as i32 - ws.height as i32) / 2).max(0);
+        window.set_outer_position(tao::dpi::PhysicalPosition::new(x, y));
+    }
+}

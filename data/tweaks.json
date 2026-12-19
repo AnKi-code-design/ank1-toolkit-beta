@@ -1,0 +1,654 @@
+{
+ "cats": [
+  "General Configuration",
+  "Interface Tweaks",
+  "File Explorer",
+  "Boot & Sign-in",
+  "Privacy",
+  "Performance",
+  "Gaming",
+  "Power",
+  "Input & Audio",
+  "Network"
+ ],
+ "info": {
+  "General Configuration": "AI features, suggestions, widgets and background apps.",
+  "Interface Tweaks": "Context menu, taskbar, Start, dark mode and visual effects.",
+  "File Explorer": "How folders look and open: extensions, hidden files, Home, navigation pane.",
+  "Boot & Sign-in": "Lock screen, boot messages and what happens when you sign in.",
+  "Privacy": "What Windows and apps collect about you: telemetry, tracking, ad ID, cloud sync and speech.",
+  "Performance": "Scheduler, memory, timer and GPU interrupt tweaks.",
+  "Gaming": "Game Mode, Game Bar, background recording and how Windows presents games.",
+  "Power": "Power plan and the power-saving features that add latency: throttling, sleep states, USB and PCIe link power.",
+  "Input & Audio": "Mouse, keyboard, controller and sound behaviour.",
+  "Network": "TCP/IP, adapter power saving and DNS."
+ },
+ "mini": [
+  "copilot",
+  "telemetry",
+  "websearch",
+  "gamemode",
+  "gamedvr",
+  "hags",
+  "powerplan",
+  "powerthrottle",
+  "classicmenu",
+  "fileext",
+  "endtask",
+  "startupdelay",
+  "mmprofile",
+  "prio",
+  "mouse",
+  "sticky",
+  "gm_shadercache",
+  "tcpnodelay",
+  "pf_hung",
+  "pf_hover"
+ ],
+ "tweaks": [
+  {
+   "id": "copilot",
+   "cat": "General Configuration",
+   "grp": "AI features",
+   "name": "Disable Copilot",
+   "desc": "Turns off Windows Copilot through policy.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [
+    "settings"
+   ],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+     "n": "TurnOffWindowsCopilot",
+     "t": 4,
+     "v": 1
+    },
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+     "n": "TurnOffWindowsCopilot",
+     "t": 4,
+     "v": 1
+    }
+   ]
+  },
+  {
+   "id": "telemetry",
+   "cat": "Privacy",
+   "grp": "Data collection",
+   "name": "Minimise telemetry",
+   "desc": "Lowest allowed diagnostic data, no feedback prompts, Connected User Experiences service off.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+     "n": "AllowTelemetry",
+     "t": 4,
+     "v": 0
+    },
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+     "n": "DoNotShowFeedbackNotifications",
+     "t": 4,
+     "v": 1
+    },
+    {
+     "k": "svc",
+     "n": "DiagTrack"
+    },
+    {
+     "k": "svc",
+     "n": "dmwappushservice"
+    }
+   ]
+  },
+  {
+   "id": "websearch",
+   "cat": "General Configuration",
+   "grp": "Privacy",
+   "name": "No web results in Start search",
+   "desc": "Start search stays local and fast.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [
+    "explorer"
+   ],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+     "n": "BingSearchEnabled",
+     "t": 4,
+     "v": 0
+    },
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+     "n": "DisableSearchBoxSuggestions",
+     "t": 4,
+     "v": 1
+    }
+   ]
+  },
+  {
+   "id": "gamemode",
+   "cat": "Gaming",
+   "grp": "Gaming",
+   "name": "Game Mode on",
+   "desc": "Windows prioritises the game you are playing.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Microsoft\\GameBar",
+     "n": "AutoGameModeEnabled",
+     "t": 4,
+     "v": 1
+    }
+   ]
+  },
+  {
+   "id": "gamedvr",
+   "cat": "Gaming",
+   "grp": "Gaming",
+   "name": "Disable Game DVR background recording",
+   "desc": "Stops Game Bar recording in the background while you play.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+     "n": "AppCaptureEnabled",
+     "t": 4,
+     "v": 0
+    },
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "System\\GameConfigStore",
+     "n": "GameDVR_Enabled",
+     "t": 4,
+     "v": 0
+    }
+   ]
+  },
+  {
+   "id": "hags",
+   "cat": "Gaming",
+   "grp": "Gaming",
+   "name": "Hardware-accelerated GPU scheduling",
+   "desc": "The GPU schedules its own memory. Needed for DLSS frame generation.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": true,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+     "n": "HwSchMode",
+     "t": 4,
+     "v": 2
+    }
+   ]
+  },
+  {
+   "id": "powerplan",
+   "cat": "Power",
+   "grp": "Power plan",
+   "name": "Ultimate Performance power plan",
+   "desc": "Activates the Ultimate (or High) Performance plan. Undo returns to your previous plan.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "fn",
+     "fn": "ultimate"
+    }
+   ]
+  },
+  {
+   "id": "powerthrottle",
+   "cat": "Power",
+   "grp": "Power saving",
+   "name": "Turn off power throttling",
+   "desc": "Background apps are no longer slowed down to save power.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+     "n": "PowerThrottlingOff",
+     "t": 4,
+     "v": 1
+    }
+   ]
+  },
+  {
+   "id": "classicmenu",
+   "cat": "Interface Tweaks",
+   "grp": "Context menu",
+   "name": "Classic right-click menu",
+   "desc": "Brings back the full menu without 'Show more options'. Explorer restarts to apply it.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [
+    "explorer"
+   ],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+     "n": "",
+     "t": 1,
+     "v": ""
+    }
+   ]
+  },
+  {
+   "id": "fileext",
+   "cat": "File Explorer",
+   "grp": "File Explorer",
+   "name": "Show file extensions",
+   "desc": "Always see .exe, .zip, .txt and so on.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [
+    "settings"
+   ],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+     "n": "HideFileExt",
+     "t": 4,
+     "v": 0
+    }
+   ]
+  },
+  {
+   "id": "endtask",
+   "cat": "Interface Tweaks",
+   "grp": "Taskbar and Start",
+   "name": "'End task' in taskbar right-click",
+   "desc": "Kill a frozen app straight from the taskbar.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [
+    "settings"
+   ],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+     "n": "TaskbarEndTask",
+     "t": 4,
+     "v": 1
+    }
+   ]
+  },
+  {
+   "id": "startupdelay",
+   "cat": "Boot & Sign-in",
+   "grp": "Visual effects",
+   "name": "No startup app delay",
+   "desc": "Startup apps launch immediately after sign-in.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+     "n": "StartupDelayInMSec",
+     "t": 4,
+     "v": 0
+    }
+   ]
+  },
+  {
+   "id": "mmprofile",
+   "cat": "Performance",
+   "grp": "Scheduler",
+   "name": "Multimedia scheduler for games",
+   "desc": "No network throttling, no reserved background CPU, high GPU and CPU priority for games.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+     "n": "SystemResponsiveness",
+     "t": 4,
+     "v": 0
+    },
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+     "n": "NetworkThrottlingIndex",
+     "t": 4,
+     "v": 4294967295
+    },
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "n": "GPU Priority",
+     "t": 4,
+     "v": 8
+    },
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "n": "Priority",
+     "t": 4,
+     "v": 6
+    },
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "n": "Scheduling Category",
+     "t": 1,
+     "v": "High"
+    },
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+     "n": "SFIO Priority",
+     "t": 1,
+     "v": "High"
+    }
+   ]
+  },
+  {
+   "id": "prio",
+   "cat": "Performance",
+   "grp": "Scheduler",
+   "name": "Foreground priority boost",
+   "desc": "Win32PrioritySeparation = 0x26: short, variable quanta with a boost for the active window.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+     "n": "Win32PrioritySeparation",
+     "t": 4,
+     "v": 38
+    }
+   ]
+  },
+  {
+   "id": "mouse",
+   "cat": "Input & Audio",
+   "grp": "Mouse and keyboard",
+   "name": "Mouse: no acceleration",
+   "desc": "Turns off 'Enhance pointer precision' for 1:1 aim. Applies instantly.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [
+    "mouse"
+   ],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Mouse",
+     "n": "MouseSpeed",
+     "t": 1,
+     "v": "0"
+    },
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Mouse",
+     "n": "MouseThreshold1",
+     "t": 1,
+     "v": "0"
+    },
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Mouse",
+     "n": "MouseThreshold2",
+     "t": 1,
+     "v": "0"
+    }
+   ]
+  },
+  {
+   "id": "sticky",
+   "cat": "Input & Audio",
+   "grp": "Mouse and keyboard",
+   "name": "No Sticky/Filter/Toggle Keys popups",
+   "desc": "Pressing Shift five times in a game no longer opens a dialog.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Accessibility\\StickyKeys",
+     "n": "Flags",
+     "t": 1,
+     "v": "506"
+    },
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Accessibility\\ToggleKeys",
+     "n": "Flags",
+     "t": 1,
+     "v": "58"
+    },
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Accessibility\\Keyboard Response",
+     "n": "Flags",
+     "t": 1,
+     "v": "122"
+    }
+   ]
+  },
+  {
+   "id": "gm_shadercache",
+   "cat": "Gaming",
+   "grp": "Smoothness",
+   "name": "Keep the DirectX shader cache",
+   "desc": "Stops automatic disk cleanup deleting compiled game shaders, so games don't stutter while rebuilding them.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKLM",
+     "p": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\D3D Shader Cache",
+     "n": "Autorun",
+     "t": 4,
+     "v": 0
+    }
+   ]
+  },
+  {
+   "id": "tcpnodelay",
+   "cat": "Network",
+   "grp": "TCP/IP",
+   "name": "Lower ping: disable Nagle",
+   "desc": "TcpAckFrequency=1 and TCPNoDelay=1 on every interface. Helps online games.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": false,
+   "ops": [
+    {
+     "k": "fn",
+     "fn": "tcp"
+    }
+   ]
+  },
+  {
+   "id": "pf_hung",
+   "cat": "Performance",
+   "grp": "Responsiveness",
+   "name": "Deal with frozen apps faster",
+   "desc": "A frozen app is marked 'Not responding' after 2 s instead of 5 s, and apps get 2 s instead of 20 s to close at sign-out. Unsaved-work prompts still appear.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": true,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Desktop",
+     "n": "HungAppTimeout",
+     "t": 1,
+     "v": "2000"
+    },
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Desktop",
+     "n": "WaitToKillAppTimeout",
+     "t": 1,
+     "v": "2000"
+    }
+   ]
+  },
+  {
+   "id": "pf_hover",
+   "cat": "Performance",
+   "grp": "Responsiveness",
+   "name": "Instant hover",
+   "desc": "Tooltips and taskbar previews appear after 10 ms instead of 400 ms.",
+   "risk": "safe",
+   "rec": true,
+   "reboot": false,
+   "action": false,
+   "live": [],
+   "vendor": null,
+   "signout": true,
+   "ops": [
+    {
+     "k": "reg",
+     "h": "HKCU",
+     "p": "Control Panel\\Mouse",
+     "n": "MouseHoverTime",
+     "t": 1,
+     "v": "10"
+    }
+   ]
+  }
+ ]
+}
