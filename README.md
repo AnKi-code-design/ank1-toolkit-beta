@@ -34,3 +34,20 @@ settings.
 | Tools | none | Startup, Uninstaller | all 14 |
 
 The plans are at **https://ank1toolkit.net**.
+
+## Read the code
+
+Every line of the Beta is in this repository: the app is written in Rust (`src/`), the window shows `ui.html`, and
+the tweaks it can apply are listed in `data/tweaks.json` with the exact registry keys and commands each one changes.
+
+Antivirus programs sometimes flag tools like this: it changes Windows settings, edits the registry, stops services
+and asks for administrator rights, which is what malware does too. Some vendors' AI scanners guess from that alone.
+Nothing here downloads hidden code, hides itself or sends your data anywhere; read it and see.
+
+Build it yourself (Rust MSVC toolchain + Visual Studio Build Tools with the C++ workload):
+
+```powershell
+cargo build --release
+```
+
+The source is here to read and to build for yourself; it is not licensed for redistribution.
