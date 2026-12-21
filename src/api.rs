@@ -234,7 +234,16 @@ fn open_target(target: &str) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-    if target.starts_with("https://") || std::path::Path::new(target).exists() {
+    // A web link goes through Explorer: the toolkit runs as administrator, and opening a browser straight from an
+    // elevated process often does nothing (the browser refuses to start elevated, or opens nowhere). Explorer
+    // runs as the normal user, so the link opens in the user's own browser.
+    if target.starts_with("https://") {
+        if target.chars().all(|c| c.is_ascii_graphic() && c != '"') {
+            let _ = std::process::Command::new(format!(r"{}\explorer.exe", std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into()))).arg(target).spawn();
+        }
+        return;
+    }
+    if std::path::Path::new(target).exists() {
         let verb: Vec<u16> = "open\0".encode_utf16().collect();
         let file: Vec<u16> = target.encode_utf16().chain([0]).collect();
         unsafe {

@@ -314,6 +314,20 @@ h1 .hi .i{width:17px;height:17px}
 .dnr .td .mono{font-family:var(--mono);font-size:11.5px}
 .dc{display:flex;align-items:center;gap:10px}.dc .bar{flex:1}.dc span{font:12px var(--mono);color:var(--txt);width:52px;text-align:right}
 .dnr.cur2{background:color-mix(in srgb,var(--c) 9%,transparent)}
+.scg{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;padding:20px;margin-bottom:14px}
+.ring{width:136px;height:136px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--rv)*1%),var(--line) 0)}
+.ring>div{width:112px;height:112px;border-radius:50%;background:var(--surf);display:grid;place-items:center;text-align:center}
+.ring b{font-size:32px;font-weight:650;line-height:1;color:var(--rc)}.ring small{display:block;font-size:11px;color:var(--mut);margin-top:4px}
+.scv{font-size:20px;font-weight:600;color:var(--rc)}.scf{margin-top:6px;color:var(--mut);font-size:12.5px;word-break:break-all}
+.scf .mono{font:11.5px var(--mono)}.scact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rsn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 16px;align-items:start}.rsn+.rsn{border-top:1px solid rgba(255,255,255,.06)}
+.rsn .pt{font:12px var(--mono);text-align:right;padding-top:1px}.rsn .tt{font-weight:600}.rsn .td{color:var(--mut);font-size:12.5px;margin-top:2px}
+.rsn.bad .pt{color:var(--bad)}.rsn.warn .pt{color:var(--warn)}.rsn.good .pt{color:var(--ok)}.rsn.info .pt{color:var(--mut)}
+.scr{display:grid;grid-template-columns:64px minmax(0,1fr) 130px;gap:14px;align-items:center;padding:10px 16px;cursor:pointer}.scr+.scr{border-top:1px solid rgba(255,255,255,.06)}
+.scr:hover{background:rgba(255,255,255,.03)}.scp{font:600 13px var(--mono);text-align:right}
+.engok{color:var(--ok)}.engoff{color:var(--warn)}
+.tag.osst,.tag.clst{display:inline-flex;align-items:center;gap:4px}.tag.osst .i,.tag.clst .i{width:11px;height:11px}
+.tag.osst{color:#a9d4ad;border-color:rgba(140,191,145,.4)}.tag.clst{color:var(--mut);border-color:var(--line)}
 .dnr.dead{opacity:.45}.lostx{color:var(--warn)!important}
 .btn.danger{color:#eb9b90;border-color:rgba(217,119,107,.35)}.btn.danger:hover{background:rgba(217,119,107,.12)}
 .bigsearch{position:relative;margin-bottom:10px}
@@ -528,6 +542,8 @@ body{background:var(--bg)}
  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2.5 12h4l2.5-6 4 12 2.5-6h6"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+ <symbol id="i-oss" viewBox="0 0 24 24"><path d="m8.5 7.5-4.5 4.5 4.5 4.5M15.5 7.5l4.5 4.5-4.5 4.5"/></symbol>
  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.4"/></symbol>
@@ -563,8 +579,8 @@ const COL={"Owner":"#e0af68","Overview":"#7aa2f7","System":"#bb9af7","General Co
 const SPECCOL={cpu:"#ff9e64",ram:"#4fd6be",chip:"#8cc63f",board:"#e0af68",disk:"#7dcfff",monitor:"#bb9af7",globe:"#7aa2f7",win:"#7aa2f7",plug:"#c099ff"};
 function setColor(c){document.documentElement.style.setProperty("--c",COL[c]||"#7aa2f7")}
 const TOOLS=[];
-Object.assign(ICON,{"Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
-Object.assign(COL,{"Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
+Object.assign(ICON,{"File Scanner":"shield","Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
+Object.assign(COL,{"File Scanner":"#8cbf91","Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S={tweaks:[],cats:[],info:{},gpus:{nvidia:[],amd:[]},admin:false}, sel=new Set(), cur="Overview", filt="all", q="", busy=false;
 
@@ -783,7 +799,7 @@ function licBox(title,text,buttons,extra){let el=$("lic");if(!el){el=document.cr
   el.innerHTML=`<div class="lbox"><h2>${title}</h2>${text}${extra||""}<div class="lbtns">${buttons}</div></div>`;
   el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>({signin:licSignin,retry:licRetry,pcs:()=>api().open_target(licSite+"/account/"),buy:()=>api().open_target(licSite+"/#buy"),beta:licFree})[b.dataset.l]())}
 function licHide(){const el=$("lic");if(el)el.remove();clearInterval(licTimer)}
-function licShow(s){LIC=s;if(!s||s.status==="ok"){licHide();if(s&&s.offline&&!$("licoff"))$("ver").parentElement.insertAdjacentHTML("beforeend",'<span class="licoff" id="licoff" title="Checked online at least every 3 days">offline</span>');return}
+function licShow(s){LIC=s;if(!s||s.status==="ok"){licHide();if(s&&!OWN)ownerCheck();if(s&&s.offline&&!$("licoff"))$("ver").parentElement.insertAdjacentHTML("beforeend",'<span class="licoff" id="licoff" title="Checked online at least every 3 days">offline</span>');return}
   const msg=s.message?`<p class="lmsg">${esc(s.message)}</p>`:"";
   const who=s.email?`<p>Account: <b>${esc(s.email)}</b></p>`:"";
   if(s.status==="inuse")return licBox("Open on another PC",msg+who,`<button class="btn pri" data-l="retry">Try again</button><button class="btn" data-l="pcs">Manage my PC</button>`);

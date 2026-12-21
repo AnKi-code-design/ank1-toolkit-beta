@@ -110,6 +110,10 @@ fn call_api(name: &str, args_json: &str, out_file: &str) {
     let args = json::arr(&json::parse(args_json));
     let ctx = api::Ctx::headless();
     let sw = Instant::now();
+    // a panic in test mode is written to %TEMP%\ank1-panic.txt instead of vanishing with the (windowless) process
+    std::panic::set_hook(Box::new(|i| {
+        let _ = std::fs::write(std::env::temp_dir().join("ank1-panic.txt"), i.to_string());
+    }));
     let r = api::call(&ctx, name, &args);
     json::save(out_file, &json!({ "ms": sw.elapsed().as_millis() as u64, "r": r }));
 }
