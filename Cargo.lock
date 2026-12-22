@@ -4,7 +4,7 @@ version = 3
 
 [[package]]
 name = "ank1-toolkit-beta"
-version = "1.0.10"
+version = "1.0.11"
 dependencies = [
  "base64",
  "once_cell",

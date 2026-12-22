@@ -65,7 +65,9 @@ button{font:inherit;color:inherit}
 .sb{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 10px;border:0;background:none;border-radius:6px;color:var(--mut);cursor:pointer;text-align:left;transition:background .12s,color .12s}
 .sb:hover{background:var(--surf2);color:var(--txt)}
 .hw{margin:8px 10px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.5}
-.hw b{color:var(--mut);font-weight:500}
+.hw b{color:var(--mut);font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+[aria-busy="true"]{cursor:progress}
+.tt,.td,.dn,.sh,h1,h3,.lbox p,.mb p{overflow-wrap:anywhere}
 
 /* ---------- main */
 main{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -571,6 +573,16 @@ body{background:var(--bg)}
 <script>
 const EDITION="Free beta"; // which plan this build is: "Pro", "Toolkit plan" or "Free beta" (set by scripts/make-classic.py)
 const api=()=>window.pywebview.api, $=id=>document.getElementById(id);
+/* one click at a time: while a button's (or row's) own async action is still running, more clicks on it are ignored.
+   Without this a double click could start the same install, uninstall, reset or write twice. Every handler set with
+   el.onclick=async()=>{...} goes through here, so new buttons are covered without remembering to add a guard. */
+(()=>{const d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,"onclick");
+  Object.defineProperty(HTMLElement.prototype,"onclick",{configurable:true,get(){return d.get.call(this)},
+    set(fn){if(typeof fn!=="function")return d.set.call(this,fn);const el=this;
+      d.set.call(this,function(e){if(el.dataset.busy)return;const r=fn.call(this,e);
+        if(r&&typeof r.then==="function"){el.dataset.busy="1";el.setAttribute("aria-busy","true");
+          const done=()=>{delete el.dataset.busy;el.removeAttribute("aria-busy")};r.then(done,done)}
+        return r})}})})();
 const ICON={"Owner":"lock","Overview":"grid","System":"monitor","General Configuration":"sliders","Interface Tweaks":"layout","Performance":"gauge","Network":"globe",
   "NVIDIA":"chip","AMD":"chip","Advanced Configuration":"wrench","Security":"lock","Cleanup":"trash","Troubleshooting":"buoy"};
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;

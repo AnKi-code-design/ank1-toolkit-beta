@@ -63,6 +63,7 @@ pub fn run(mini: bool, args: &[String]) {
         .with_visible(false) // stay hidden until the page is laid out, so no white flash is ever shown
         .build(&event_loop)
         .expect("window");
+    fit_to_screen(&window);
     center(&window);
     dark_background(&window);
 
@@ -245,6 +246,18 @@ fn dark_background(window: &tao::window::Window) {
 fn exe_icon(size: Option<u32>) -> Option<tao::window::Icon> {
     use tao::platform::windows::IconExtWindows;
     tao::window::Icon::from_resource(1, size.map(|n| tao::dpi::PhysicalSize::new(n, n))).ok()
+}
+
+/// Big Windows scaling (125-200 %, "make everything bigger") or a small laptop screen leaves fewer logical pixels
+/// than the window wants: 1366x768 at 125 % is only 1093x614. The fixed minimum of 1020x660 then pushed the bottom of
+/// the app under the taskbar with no way to shrink it. The minimum and starting size now never exceed the screen.
+fn fit_to_screen(window: &tao::window::Window) {
+    let Some(mon) = window.current_monitor() else { return };
+    let scale = mon.scale_factor().max(1.0);
+    let (lw, lh) = (mon.size().width as f64 / scale, mon.size().height as f64 / scale);
+    let (aw, ah) = ((lw - 24.0).max(640.0), (lh - 72.0).max(420.0)); // room for the taskbar and the window edge
+    window.set_min_inner_size(Some(LogicalSize::new(1020.0_f64.min(aw), 660.0_f64.min(ah))));
+    window.set_inner_size(LogicalSize::new(1240.0_f64.min(aw), 800.0_f64.min(ah)));
 }
 
 fn center(window: &tao::window::Window) {
