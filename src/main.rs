@@ -7,6 +7,7 @@ mod commands;
 mod data;
 mod engine;
 mod json;
+mod pinwheel;
 mod procs;
 mod routines;
 mod startmenu;

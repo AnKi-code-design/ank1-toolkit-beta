@@ -65,6 +65,7 @@ button{font:inherit;color:inherit}
 .sb{display:flex;align-items:center;gap:9px;width:100%;height:32px;padding:0 10px;border:0;background:none;border-radius:6px;color:var(--mut);cursor:pointer;text-align:left;transition:background .12s,color .12s}
 .sb:hover{background:var(--surf2);color:var(--txt)}
 .hw{margin:8px 10px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.5}
+.brow .tx{display:grid;gap:3px}.bwhy{color:var(--dim)}.bwhere{display:flex;gap:6px;align-items:flex-start;color:var(--mut)}.bwhere .i{flex:none;margin-top:2px}
 .hw b{color:var(--mut);font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 [aria-busy="true"]{cursor:progress}
 .tt,.td,.dn,.sh,h1,h3,.lbox p,.mb p{overflow-wrap:anywhere}
@@ -553,6 +554,7 @@ body{background:var(--bg)}
  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8.5 20h7M12 16v4"/></symbol>
  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/></symbol>
  <symbol id="i-ram" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="9" rx="1"/><path d="M6.5 10v3M10 10v3M14 10v3M17.5 10v3M5 16v2.5M19 16v2.5"/></symbol>
+ <symbol id="i-pinwheel" viewBox="0 0 24 24"><path d="M12 12V4a4 4 0 0 1 4 4zM12 12h8a4 4 0 0 1-4 4zM12 12v8a4 4 0 0 1-4-4zM12 12H4a4 4 0 0 1 4-4z"/></symbol>
  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="5" height="5"/><path d="M15 7h2.5M15 10h2.5M7 16h10"/></symbol>
  <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18"/><circle cx="17" cy="16.6" r=".6"/></symbol>
  <symbol id="i-win" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx=".8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx=".8"/><rect x="3.5" y="13" width="7.5" height="7.5" rx=".8"/><rect x="13" y="13" width="7.5" height="7.5" rx=".8"/></symbol>
@@ -590,9 +592,9 @@ const COL={"Owner":"#e0af68","Overview":"#7aa2f7","System":"#bb9af7","General Co
   "Network":"#4fd6be","NVIDIA":"#8cc63f","AMD":"#f7768e","Advanced Configuration":"#e0af68","Security":"#f7768e","Cleanup":"#9ece6a","Troubleshooting":"#7dcfff"};
 const SPECCOL={cpu:"#ff9e64",ram:"#4fd6be",chip:"#8cc63f",board:"#e0af68",disk:"#7dcfff",monitor:"#bb9af7",globe:"#7aa2f7",win:"#7aa2f7",plug:"#c099ff"};
 function setColor(c){document.documentElement.style.setProperty("--c",COL[c]||"#7aa2f7")}
-const TOOLS=[];
-Object.assign(ICON,{"File Scanner":"shield","Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
-Object.assign(COL,{"File Scanner":"#8cbf91","Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
+const TOOLS=["Pinwheel AI"];
+Object.assign(ICON,{"BIOS Tweaks":"board","File Scanner":"shield","Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
+Object.assign(COL,{"BIOS Tweaks":"#eed49f","File Scanner":"#8cbf91","Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S={tweaks:[],cats:[],info:{},gpus:{nvidia:[],amd:[]},admin:false}, sel=new Set(), cur="Overview", filt="all", q="", busy=false;
 
@@ -755,7 +757,54 @@ function bindBar(key,onSeg){const f=$("tf");if(f)f.oninput=()=>{tfilt=f.value;co
   if(onSeg)document.querySelectorAll(".seg[id] button").forEach(b=>b.onclick=()=>{onSeg(b.parentElement.id,b.dataset.k);render(false)})}
 async function loadTool(k){if(LOADING[k])return;LOADING[k]=1;try{TS[k]=await api()[k]()}catch(e){TS[k]={error:String(e)}}LOADING[k]=0;if(TOOLS.includes(cur)&&!q)render(false)}
 function bindOpen(){document.querySelectorAll("[data-open]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.open)api().open_path(b.dataset.open,true)})}
-function renderTool(){}
+function renderTool(){({"Pinwheel AI":renderPinwheel})[cur]()}
+/* ---- Pinwheel AI: a personal AI assistant the toolkit sets up and starts (pinwheel.rs). In every plan.
+   Setup installs Node.js, the model server (free NVIDIA models) and his files; he starts in "asks first" mode. */
+let PW=null,pwT=0;document.head.insertAdjacentHTML("beforeend","<style>.pwh{margin:22px 0 10px}</style>");
+TINFO["Pinwheel AI"]="Your own AI assistant on this PC. Ask in plain words: he opens apps, writes code and web pages, fixes PC problems, reads screenshots, pictures and documents, and looks things up on the web. He runs on free NVIDIA models with your own free key.";
+Object.assign(ICON,{"Pinwheel AI":"pinwheel"});Object.assign(COL,{"Pinwheel AI":"#7dcfff"});
+function pwLoad(){api().pinwheel_status().then(r=>{PW=r||{err:"No answer from the toolkit."};if(cur==="Pinwheel AI")render(false)}).catch(e=>{PW={err:String(e)};if(cur==="Pinwheel AI")render(false)})}
+function renderPinwheel(){const head=th("Pinwheel AI");clearTimeout(pwT);
+  if(!PW){$("page").innerHTML=head+skel();pwLoad();return}
+  if(PW.err){$("page").innerHTML=head+emptyMsg(esc(PW.err));return}
+  const P=PW,ready=P.installed&&P.node&&P.server,go=ready&&P.key,tag=(ok,y,n)=>`<span class="tag ${ok?"okt":"warn"}">${ok?y:n}</span>`;
+  if(P.busy||(ready&&!P.key))pwT=setTimeout(()=>{if(cur==="Pinwheel AI")pwLoad()},P.busy?1500:4000); // setup progress, or waiting for the key
+  const steps=[["Node.js","Runs Pinwheel AI.",P.node],
+    ["Model server","free-claude-code: connects him to the free NVIDIA models.",P.server],
+    ["Pinwheel AI",P.own?"Set up by his own setup. The toolkit starts him and leaves his files alone.":"In Pinwheel AI Code on your desktop, with a Pinwheel AI shortcut. Updated with the toolkit.",P.installed],
+    ["Your free NVIDIA key","Create one at build.nvidia.com and paste it on the model server's settings page. It stays on this PC.",P.key]];
+  const models=[["Ultimate Pinwheel","Everything. Small jobs go to the quickest model, the rest to the biggest."],
+    ["Ultimate Coding","The biggest model writes, and the pages are really tested. A second model looks for bugs."],
+    ["Ultimate General","The biggest model answers, a second one checks for mistakes."],
+    ["Ultimate Fast","Two models race; the first to start answers. Plus Research and PC problems."]];
+  $("page").innerHTML=head+(P.error?`<div class="note bad">${ic("alert")}<div><b>Setup stopped.</b> ${esc(P.error)}</div></div>`:"")+
+   (P.busy?`<div class="note">${ic("download")}<div><b>Setting up...</b> ${esc(P.step)}</div></div>`:
+    go?`<div class="note">${ic("check")}<div><b>${P.running?"Pinwheel AI is running.":"Pinwheel AI is ready."}</b> Open him, type what you want and press Enter. Attach pictures, documents and folders with <b>+</b>, or paste a screenshot.</div></div>`:
+    ready?`<div class="note">${ic("info")}<div><b>One step left: your free NVIDIA key.</b> Press <b>Get a free key</b>, sign in and create an API key. Then press <b>Paste your key</b>, put it in the NVIDIA NIM box and save. This page notices it by itself.</div></div>`:
+    `<div class="note">${ic("info")}<div><b>Set up once, in a few minutes.</b> The toolkit installs what Pinwheel AI needs and puts him on your desktop. Then you add your own free NVIDIA key.</div></div>`)+
+   `<div class="tools">${!ready?`<button class="btn pri" id="pwset" ${P.busy||!S.admin?"disabled":""}>${ic("download")}Set up Pinwheel AI</button>`:
+     go?`<button class="btn pri" id="pwopen">${ic("pinwheel")}${P.running?"Show Pinwheel AI":"Open Pinwheel AI"}</button>`:
+     `<button class="btn pri" id="pwkey">${ic("lock")}Paste your key</button><button class="btn" id="pwget">${ic("globe")}Get a free key</button>`}
+    ${go?`<button class="btn" id="pwkey">${ic("lock")}Key settings</button>`:""}${P.installed?`<button class="btn" id="pwdir">${ic("folder")}Open folder</button>`:""}<span class="sp"></span><button class="btn" id="pwref">${ic("refresh")}Check again</button></div>
+   <div class="list">${steps.map(([n,d,ok])=>`<div class="row"><div class="tx"><div class="tt">${n} ${tag(ok,"Ready","Missing")}</div><div class="td">${d}</div></div></div>`).join("")}</div>
+   <h3 class="pwh">Permission</h3><div class="list"><div class="row"><div class="tx"><div class="tt">${P.full?`Full access <span class="tag warn">Never asks</span>`:`Asks first <span class="tag okt">Safer</span>`}</div>
+     <div class="td">${P.full?"He deletes files, installs and removes programs and changes Windows, browser and game settings by himself, as administrator. He still asks before he writes to people or posts.":"He asks you before he deletes, installs or changes settings. You pick how much he may do in his own settings."}</div></div>
+     <button class="btn${P.full?"":" sm"}" id="pwfull" ${P.installed&&S.admin&&!P.busy?"":"disabled"}>${P.full?"Back to asks first":"Give full access"}</button></div></div>
+   <h3 class="pwh">The models</h3><div class="list">${models.map(([n,d])=>`<div class="row"><div class="tx"><div class="tt">${n}</div><div class="td">${d}</div></div></div>`).join("")}</div>
+   <div class="meta">Good to know: what you type, and what he reads for you, goes to the AI model you pick (NVIDIA's free models; a local model keeps it on your PC). With screen reading on, a picture of the screen is sent too; turn it off in his Settings. He runs as administrator, so keep a backup of important files. His window opens in Chrome or Edge.${P.installed&&!P.own?` <a href="#" id="pwrm">Remove Pinwheel AI</a>`:""}</div>`;
+  $("pwref").onclick=()=>{PW=null;render(false)};
+  if($("pwset"))$("pwset").onclick=async()=>{const r=await api().pinwheel_setup();if(!r||!r.ok)return toast((r&&r.error)||"Setup did not start","bad");PW.busy=true;PW.error="";PW.step="Starting...";render(false)};
+  if($("pwget"))$("pwget").onclick=()=>api().open_target("https://build.nvidia.com");
+  if($("pwkey"))$("pwkey").onclick=async()=>{toast("Opening the key settings...","ok");const r=await api().pinwheel_key();if(!r||!r.ok)return toast((r&&r.error)||"The key settings did not open","bad");toast("Paste your key in the NVIDIA NIM box and save","ok")};
+  if($("pwopen"))$("pwopen").onclick=async()=>{const r=await api().pinwheel_open();if(!r||!r.ok)return toast((r&&r.error)||"Pinwheel AI did not start","bad");toast(P.running?"Showing Pinwheel AI":"Starting Pinwheel AI... click Yes when Windows asks","ok");setTimeout(pwLoad,8000)};
+  if($("pwdir"))$("pwdir").onclick=()=>api().pinwheel_folder();
+  $("pwfull").onclick=async()=>{const on=!P.full;
+    if(on&&!await ask("Give Pinwheel AI full access?","He will never ask before he deletes files, installs or removes programs, or changes Windows, browser and game settings, as administrator. He still asks before he writes to people or posts. The free AI makes mistakes, and a bad website could trick him. Back up your important files first.",true,"Give full access"))return;
+    const r=await api().pinwheel_full(on);if(!r||!r.ok)return toast((r&&r.error)||"Could not change it","bad");
+    toast((on?"Full access is on":"He asks first again")+(r.restarted?". Pinwheel AI restarted.":""),"ok");pwLoad()};
+  if($("pwrm"))$("pwrm").onclick=async e=>{e.preventDefault();
+    if(!await ask("Remove Pinwheel AI?","The Pinwheel AI Code folder goes to the Recycle Bin, with his chats and memory, and his shortcuts are removed. Node.js, the model server and your key stay.",true,"Remove"))return;
+    const r=await api().pinwheel_remove();if(!r||!r.ok)return toast((r&&r.error)||"Could not remove it","bad");toast("Pinwheel AI is in the Recycle Bin","ok");PW=null;render(false)}}
 
 async function preloadAll(){await loadSys(false)}
 

@@ -125,6 +125,14 @@ pub fn call(ctx: &Ctx, name: &str, args: &[Value]) -> Value {
             Value::Null
         }
 
+        // ---------------- Pinwheel AI (pinwheel.rs; in every plan)
+        "pinwheel_status" => crate::pinwheel::status(),
+        "pinwheel_setup" => crate::pinwheel::setup(),
+        "pinwheel_key" => crate::pinwheel::key_page(),
+        "pinwheel_open" => crate::pinwheel::open(),
+        "pinwheel_full" => crate::pinwheel::set_full(boolarg(args, 0)),
+        "pinwheel_folder" => crate::pinwheel::folder(),
+        "pinwheel_remove" => crate::pinwheel::remove(),
         _ => Value::Null,
     }
 }
