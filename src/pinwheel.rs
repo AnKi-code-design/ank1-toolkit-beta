@@ -301,11 +301,11 @@ pub fn key_page() -> Value {
         } else if let Err(e) = std::process::Command::new(&exe).creation_flags(NO_WINDOW).spawn() {
             return json!({ "ok": false, "error": format!("The model server did not start: {e}") });
         }
-        for _ in 0..60 {
+        for _ in 0..240 {
             if listening(MODEL_PORT) {
                 break;
             }
-            std::thread::sleep(Duration::from_secs(1));
+            std::thread::sleep(Duration::from_millis(250));
         }
     }
     if !listening(MODEL_PORT) {
@@ -353,11 +353,11 @@ fn stop(d: &Path) {
          Invoke-WebRequest 'http://127.0.0.1:{PORT}/api/quit' -Method Post -Headers @{{ 'x-token' = $t }} -Body '{{}}' -UseBasicParsing -TimeoutSec 5 | Out-Null",
         win::q(&d.to_string_lossy())
     ));
-    for _ in 0..30 {
+    for _ in 0..90 {
         if !listening(PORT) {
             return;
         }
-        std::thread::sleep(Duration::from_millis(300));
+        std::thread::sleep(Duration::from_millis(100));
     }
 }
 

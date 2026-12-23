@@ -22,7 +22,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 ::-webkit-scrollbar-thumb:hover{background:#3a3e46}
 button{font:inherit;color:inherit}
 
-.app{height:100%;display:flex;flex-direction:column;border:1px solid #23252b;animation:appin .35s var(--e) both}
+.app{height:100%;display:flex;flex-direction:column;border:1px solid #23252b;animation:appin .2s var(--e) both}
 @keyframes appin{from{opacity:0;transform:translateY(4px)}}
 
 /* ---------- title bar */
@@ -100,7 +100,7 @@ h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
 .gh span{font-weight:400}
 .list{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surf)}
 .row{position:relative;display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer;transition:background .12s;
-  animation:rin .25s var(--e) both;animation-delay:calc(min(var(--i),12)*18ms)}
+  animation:rin .25s var(--e) both;animation-delay:calc(min(var(--i),8)*12ms)}
 @keyframes rin{from{opacity:0;transform:translateY(3px)}}
 .row+.row{border-top:1px solid var(--line)}
 .row:hover{background:var(--hover)}
@@ -136,7 +136,7 @@ h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
 .tr .n{font:11px var(--mono);color:var(--dim)}
 .tr .cn{font:12px var(--mono);color:var(--mut);text-align:right}
 .bar{height:4px;border-radius:2px;background:#2a2d33;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .6s var(--e)}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s var(--e)}
 .qa{display:flex;gap:10px;margin-top:22px}
 .btn{height:32px;padding:0 14px;border-radius:7px;border:1px solid var(--line2);background:var(--surf2);color:var(--txt);cursor:pointer;
   display:inline-flex;align-items:center;gap:8px;font-size:13px;transition:background .12s,border-color .12s,opacity .12s}
@@ -181,7 +181,7 @@ h1{font-size:22px;font-weight:600;letter-spacing:-.01em}
 
 /* system page */
 .specs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:22px}
-.spec{border:1px solid var(--line);border-radius:9px;background:var(--surf);padding:14px 16px;animation:rin .25s var(--e) both;animation-delay:calc(var(--i)*30ms)}
+.spec{border:1px solid var(--line);border-radius:9px;background:var(--surf);padding:14px 16px;animation:rin .25s var(--e) both;animation-delay:calc(min(var(--i),8)*14ms)}
 .spec.wide{grid-column:1/-1}
 .sh{display:flex;align-items:center;gap:8px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
 .sh .i{color:var(--acc);width:15px;height:15px}
@@ -896,11 +896,13 @@ let PW=null,pwT=0;document.head.insertAdjacentHTML("beforeend","<style>.pwh{marg
 TINFO["Pinwheel AI"]="Your own AI assistant on this PC. Ask in plain words: he opens apps, writes code and web pages, fixes PC problems, reads screenshots, pictures and documents, and looks things up on the web. He runs on free NVIDIA models with your own free key.";
 Object.assign(ICON,{"Pinwheel AI":"pinwheel"});Object.assign(COL,{"Pinwheel AI":"#7dcfff"});
 function pwLoad(){api().pinwheel_status().then(r=>{PW=r||{err:"No answer from the toolkit."};if(cur==="Pinwheel AI")render(false)}).catch(e=>{PW={err:String(e)};if(cur==="Pinwheel AI")render(false)})}
+/* after pressing Open: look every second and redraw the moment it is running, instead of one long wait */
+function pwWatch(n=30){setTimeout(async()=>{if(cur!=="Pinwheel AI")return;let r;try{r=await api().pinwheel_status()}catch(e){}if(r&&(r.running||n<2)){PW=r;if(cur==="Pinwheel AI")render(false)}else if(n>1)pwWatch(n-1)},1000)}
 function renderPinwheel(){const head=th("Pinwheel AI");clearTimeout(pwT);
   if(!PW){$("page").innerHTML=head+skel();pwLoad();return}
   if(PW.err){$("page").innerHTML=head+emptyMsg(esc(PW.err));return}
   const P=PW,ready=P.installed&&P.node&&P.server,go=ready&&P.key,tag=(ok,y,n)=>`<span class="tag ${ok?"okt":"warn"}">${ok?y:n}</span>`;
-  if(P.busy||(ready&&!P.key))pwT=setTimeout(()=>{if(cur==="Pinwheel AI")pwLoad()},P.busy?1500:4000); // setup progress, or waiting for the key
+  if(P.busy||(ready&&!P.key))pwT=setTimeout(()=>{if(cur==="Pinwheel AI")pwLoad()},P.busy?700:2000); // setup progress, or waiting for the key
   const steps=[["Node.js","Runs Pinwheel AI.",P.node],
     ["Model server","free-claude-code: connects him to the free NVIDIA models.",P.server],
     ["Pinwheel AI",P.own?"Set up by his own setup. The toolkit starts him and leaves his files alone.":"In Pinwheel AI Code on your desktop, with a Pinwheel AI shortcut. Updated with the toolkit.",P.installed],
@@ -928,7 +930,7 @@ function renderPinwheel(){const head=th("Pinwheel AI");clearTimeout(pwT);
   if($("pwset"))$("pwset").onclick=async()=>{const r=await api().pinwheel_setup();if(!r||!r.ok)return toast((r&&r.error)||"Setup did not start","bad");PW.busy=true;PW.error="";PW.step="Starting...";render(false)};
   if($("pwget"))$("pwget").onclick=()=>api().open_target("https://build.nvidia.com");
   if($("pwkey"))$("pwkey").onclick=async()=>{toast("Opening the key settings...","ok");const r=await api().pinwheel_key();if(!r||!r.ok)return toast((r&&r.error)||"The key settings did not open","bad");toast("Paste your key in the NVIDIA NIM box and save","ok")};
-  if($("pwopen"))$("pwopen").onclick=async()=>{const r=await api().pinwheel_open();if(!r||!r.ok)return toast((r&&r.error)||"Pinwheel AI did not start","bad");toast(P.running?"Showing Pinwheel AI":"Starting Pinwheel AI... click Yes when Windows asks","ok");setTimeout(pwLoad,8000)};
+  if($("pwopen"))$("pwopen").onclick=async()=>{const r=await api().pinwheel_open();if(!r||!r.ok)return toast((r&&r.error)||"Pinwheel AI did not start","bad");toast(P.running?"Showing Pinwheel AI":"Starting Pinwheel AI... click Yes when Windows asks","ok");pwWatch()};
   if($("pwdir"))$("pwdir").onclick=()=>api().pinwheel_folder();
   $("pwfull").onclick=async()=>{const on=!P.full;
     if(on&&!await ask("Give Pinwheel AI full access?","He will never ask before he deletes files, installs or removes programs, or changes Windows, browser and game settings, as administrator. He still asks before he writes to people or posts. The free AI makes mistakes, and a bad website could trick him. Back up your important files first.",true,"Give full access"))return;
@@ -956,9 +958,9 @@ async function pwStart(){if(!PWS.open||PWS.busy||PWS.code)return;clearTimeout(PW
   if(PWS.ready){PWS.tries=0;pwSay("Opening Pinwheel AI...");pwPlace();return}
   if(r&&r.need==="signin")return pwSignAsk();
   if(r&&r.need){pwSay(r.need==="setup"?"Pinwheel AI is not set up yet. It takes one button.":"One step left: paste your free NVIDIA key.","Set up Pinwheel AI",()=>go("Pinwheel AI"));
-    PWS.timer=setTimeout(pwStart,3000);return}
+    PWS.timer=setTimeout(pwStart,1500);return}
   // right after opening, the licence may still be checking and Pinwheel still starting: that is not an error yet
-  if(++PWS.tries<10){pwSay("Starting Pinwheel AI...");PWS.timer=setTimeout(pwStart,2000);return}
+  if(++PWS.tries<30){pwSay("Starting Pinwheel AI...");PWS.timer=setTimeout(pwStart,700);return}
   pwSay(esc((r&&r.error)||"Pinwheel AI did not start."),"Try again",()=>{PWS.tries=0;pwSay("Starting Pinwheel AI...");pwStart()})}
 /* the panel's width: dragged with the bar on its left edge, or the whole window with the maximize button */
 function pwWidth(w){if(!w)return document.body.style.removeProperty("--pww");
