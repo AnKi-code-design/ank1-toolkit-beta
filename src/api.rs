@@ -127,6 +127,7 @@ pub fn call(ctx: &Ctx, name: &str, args: &[Value]) -> Value {
 
         // ---------------- Pinwheel AI (pinwheel.rs; in every plan)
         "pinwheel_status" => crate::pinwheel::status(),
+        "pinwheel_panel" => crate::pinwheel::panel(),
         "pinwheel_setup" => crate::pinwheel::setup(),
         "pinwheel_key" => crate::pinwheel::key_page(),
         "pinwheel_open" => crate::pinwheel::open(),

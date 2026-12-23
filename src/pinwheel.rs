@@ -197,8 +197,65 @@ pub fn setup() -> Value {
     json!({ "ok": true })
 }
 
+/// Gets Pinwheel ready for the toolkit's side panel: model server and assistant running, without opening a browser.
+/// `need` says what the page has to ask for first.
+pub fn panel() -> Value {
+    let d = dir();
+    if !d.join("server.js").exists() || !Path::new(NODE).exists() || !model_server().exists() {
+        return json!({ "ok": false, "need": "setup" });
+    }
+    if !has_key() {
+        return json!({ "ok": false, "need": "key" });
+    }
+    if !own(&d) && !current(&d) {
+        if let Err(e) = write_files(&d) {
+            return json!({ "ok": false, "error": format!("Could not update Pinwheel AI: {e}") });
+        }
+    }
+    if !listening(MODEL_PORT) {
+        // through Explorer, so the model server runs as the normal user (as Pinwheel's own start script does)
+        shell_open(&d.join("Start model server.vbs").to_string_lossy());
+        wait_for(MODEL_PORT, 60);
+    }
+    // Pinwheel's own check: 0 = nothing there, 3 = this version is running, 4 = something else has the port.
+    // The panel's address carries his token, so it is only ever opened on a server that passed this.
+    let check = format!("-NoProfile -ExecutionPolicy Bypass -File \"{}\"", d.join("running.ps1").display());
+    match win::exec("powershell.exe", &check).0 {
+        3 => {}
+        0 => {
+            if let Err(e) = std::process::Command::new(NODE).arg(d.join("server.js")).arg("--no-browser").current_dir(&d).creation_flags(NO_WINDOW).spawn() {
+                return json!({ "ok": false, "error": format!("Pinwheel AI did not start: {e}") });
+            }
+            wait_for(PORT, 20);
+        }
+        _ => return json!({ "ok": false, "error": "Another program is using Pinwheel AI's port (8765). Close it or restart the PC." }),
+    }
+    if panel_url().is_none() || !listening(PORT) {
+        return json!({ "ok": false, "error": "Pinwheel AI did not start. Press Open Pinwheel AI on its page to see why." });
+    }
+    json!({ "ok": true })
+}
+
+/// The side panel's address. Only window.rs uses it: the page never chooses what the panel loads.
+pub fn panel_url() -> Option<String> {
+    let t = std::fs::read_to_string(dir().join("token.txt")).ok()?;
+    let t = t.trim();
+    (!t.is_empty() && t.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')).then(|| format!("{PANEL_ORIGIN}#{t}"))
+}
+
+pub const PANEL_ORIGIN: &str = "http://127.0.0.1:8765/";
+
+fn wait_for(port: u16, seconds: u32) {
+    for _ in 0..seconds * 4 {
+        if listening(port) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+}
+
 /// Opens a local page or a file as the signed-in user (not as administrator), through Explorer.
-fn shell_open(target: &str) {
+pub fn shell_open(target: &str) {
     let explorer = format!(r"{}\explorer.exe", std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into()));
     let _ = std::process::Command::new(explorer).arg(target).spawn();
 }

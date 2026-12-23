@@ -15,6 +15,8 @@ use wry::WebViewBuilder;
 enum UserEvent {
     Eval(String),
     Win(String),
+    /// Pinwheel AI's side panel: where to show it (x, y, width, height), None to hide it, and whether to load it again.
+    Side(Option<[f64; 4]>, bool),
 }
 
 // The page calls window.pywebview.api.<name>(...) and waits for the answer; mousedown on a
@@ -80,6 +82,13 @@ pub fn run(mini: bool, args: &[String]) {
         let body = req.into_body();
         let v = json::parse(&body);
         if let Some(Value::String(sys)) = v.get("sys") {
+            if sys == "side" {
+                let n = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+                let on = v.get("on").and_then(Value::as_bool).unwrap_or(false);
+                let r = on.then(|| [n("x"), n("y"), n("w"), n("h")]);
+                let _ = ipc_proxy.send_event(UserEvent::Side(r, v.get("reload").and_then(Value::as_bool).unwrap_or(false)));
+                return;
+            }
             let cmd = match sys.as_str() {
                 "max" => "max",
                 "ready" => "show",
@@ -161,13 +170,35 @@ pub fn run(mini: bool, args: &[String]) {
     }
 
     let mut maxed = false;
+    let mut side: Option<wry::WebView> = None; // Pinwheel AI's side panel, made the first time it is opened
     event_loop.run(move |event, _, control_flow| {
-        let _keep = &web_context; // the context must live as long as the webview
         *control_flow = ControlFlow::Wait;
         match event {
             Event::NewEvents(StartCause::Init) => {}
             Event::UserEvent(UserEvent::Eval(js)) => {
                 let _ = webview.evaluate_script(&js);
+            }
+            Event::UserEvent(UserEvent::Side(rect, reload)) => {
+                if reload {
+                    side = None;
+                }
+                match rect {
+                    Some([x, y, w, h]) if w > 1.0 && h > 1.0 => {
+                        let bounds = wry::Rect { position: tao::dpi::LogicalPosition::new(x, y).into(), size: LogicalSize::new(w, h).into() };
+                        if side.is_none() {
+                            side = side_panel(&window, &mut web_context, bounds);
+                        }
+                        if let Some(s) = &side {
+                            let _ = s.set_bounds(bounds);
+                            let _ = s.set_visible(true);
+                        }
+                    }
+                    _ => {
+                        if let Some(s) = &side {
+                            let _ = s.set_visible(false); // kept, so the chat is still there next time
+                        }
+                    }
+                }
             }
             Event::UserEvent(UserEvent::Win(c)) => match c.as_str() {
                 "show" => {
@@ -212,6 +243,36 @@ pub fn run(mini: bool, args: &[String]) {
             _ => {}
         }
     });
+}
+
+/// A second web view inside the window that shows Pinwheel AI. It has no IPC handler, so nothing in it can call the
+/// toolkit, and it stays on Pinwheel's own address: web links open in the user's browser.
+fn side_panel(window: &tao::window::Window, context: &mut wry::WebContext, bounds: wry::Rect) -> Option<wry::WebView> {
+    let url = crate::pinwheel::panel_url()?;
+    let outside = |u: &str| {
+        if (u.starts_with("https://") || u.starts_with("http://127.0.0.1:")) && u.chars().all(|c| c.is_ascii_graphic() && c != '"') {
+            crate::pinwheel::shell_open(u);
+        }
+    };
+    WebViewBuilder::new_as_child(window)
+        .with_web_context(context)
+        .with_bounds(bounds)
+        .with_url(url)
+        .with_background_color((17, 18, 20, 255))
+        .with_navigation_handler(move |u: String| {
+            let stay = u.starts_with(crate::pinwheel::PANEL_ORIGIN);
+            if !stay {
+                outside(&u);
+            }
+            stay
+        })
+        .with_new_window_req_handler(move |u: String| {
+            outside(&u);
+            false
+        })
+        .with_devtools(false)
+        .build()
+        .ok()
 }
 
 /// Answers the page's requests: "/" is the UI, "/appicons/<id>.png" a catalog logo; anything else is 404.

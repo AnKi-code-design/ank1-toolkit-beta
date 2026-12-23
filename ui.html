@@ -473,6 +473,19 @@ body{background:var(--bg)}
 .pico{width:30px;height:30px;flex:none;object-fit:contain;padding:3px;border-radius:7px;background:var(--surf2)}
 .pcpu{display:flex;flex-direction:column;gap:4px;font:12px var(--mono);color:var(--txt)}
 .pmem{font:12px var(--mono);color:var(--txt);text-align:right}
+/* ---------- Pinwheel AI side panel: #pwview is covered by the panel's own web view */
+.pwbtn{display:flex;align-items:center;gap:6px;height:28px;margin-right:14px;padding:0 11px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--mut);font:12px inherit;font-family:inherit;cursor:pointer}
+.pwbtn:hover,body.pwopen .pwbtn{color:var(--txt);border-color:var(--acc)}
+.pwp{display:none;width:var(--pww);flex:none;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--side)}
+body{--pww:clamp(360px,36vw,480px)}
+body.pwopen .pwp{display:flex}
+.pwph{display:flex;align-items:center;gap:8px;height:36px;flex:none;padding:0 8px 0 14px;border-bottom:1px solid var(--line);font-size:12.5px}
+.pwph .sp{flex:1}.pwph button{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--mut);cursor:pointer}
+.pwph button:hover{background:var(--surf2);color:var(--txt)}
+.pwview{flex:1;min-height:0;display:grid;place-items:center;align-content:center;gap:12px;padding:24px;text-align:center;color:var(--mut);font-size:13px;line-height:1.55}
+body.pwopen .tools{flex-wrap:wrap;row-gap:8px}body.pwopen .tile{min-width:0}body.pwopen .tiles{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+@media (max-width:1180px){body.pwopen .side,body.pwopen .drag{width:216px}body.pwopen .search{width:220px}body.pwopen .drag .ver,body.pwopen .drag .beta{display:none}}
+body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 16px)}
 .pact{text-align:right}.pkeep{font-size:11px;color:var(--dim)}
 </style>
 </head>
@@ -488,6 +501,7 @@ body{background:var(--bg)}
     </div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search tweaks" spellcheck="false"><kbd>Ctrl K</kbd></div>
     <div class="drag2 pywebview-drag-region"></div>
+    <button class="pwbtn" id="pwbtn" onclick="pwSide()" title="Pinwheel AI side panel (Ctrl+J)"><svg class="i"><use href="#i-pinwheel"/></svg>Pinwheel</button>
     <div class="adm" id="adm"><i></i><span></span></div>
     <div class="wc">
       <button onclick="api().minimize()" title="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
@@ -516,6 +530,12 @@ body{background:var(--bg)}
         <span>LOG</span><span class="last" id="last">ready</span><svg class="i" style="width:12px"><use href="#i-up"/></svg></div>
         <div class="lb" id="lb"></div></div>
     </main>
+    <section class="pwp" id="pwp">
+      <div class="pwph"><svg class="i"><use href="#i-pinwheel"/></svg><b>Pinwheel AI</b><span class="sp"></span>
+        <button id="pwrl" title="Reload"><svg class="i"><use href="#i-refresh"/></svg></button>
+        <button onclick="pwSide(false)" title="Close the panel"><svg class="i"><use href="#i-x"/></svg></button></div>
+      <div class="pwview" id="pwview"></div>
+    </section>
   </div>
 </div>
 <div id="toasts"></div><div id="modal"><div class="mb" id="mb"></div></div>
@@ -805,6 +825,28 @@ function renderPinwheel(){const head=th("Pinwheel AI");clearTimeout(pwT);
   if($("pwrm"))$("pwrm").onclick=async e=>{e.preventDefault();
     if(!await ask("Remove Pinwheel AI?","The Pinwheel AI Code folder goes to the Recycle Bin, with his chats and memory, and his shortcuts are removed. Node.js, the model server and your key stay.",true,"Remove"))return;
     const r=await api().pinwheel_remove();if(!r||!r.ok)return toast((r&&r.error)||"Could not remove it","bad");toast("Pinwheel AI is in the Recycle Bin","ok");PW=null;render(false)}}
+
+/* ---- Pinwheel AI side panel. The toolkit lays a second web view over #pwview (window.rs); this page only says where. */
+let PWS={open:false,ready:false,timer:0,busy:false};
+function pwPlace(reload){if(!window.ipc)return;const on=PWS.open&&PWS.ready,r=on?$("pwview").getBoundingClientRect():null;
+  window.ipc.postMessage(JSON.stringify(on?{sys:"side",on:true,x:r.left,y:r.top,w:r.width,h:r.height,reload:!!reload}:{sys:"side",on:false,reload:!!reload}))}
+function pwSay(text,btn,fn){$("pwview").innerHTML=`<div>${text}</div>${btn?`<button class="btn pri" id="pwgo">${btn}</button>`:""}`;if(btn)$("pwgo").onclick=fn}
+async function pwStart(){clearTimeout(PWS.timer);if(!PWS.open||PWS.busy)return;PWS.busy=true;
+  let r;try{r=await api().pinwheel_panel()}catch(e){r={error:String(e)}}PWS.busy=false;if(!PWS.open)return;
+  PWS.ready=!!(r&&r.ok);
+  if(PWS.ready){pwSay("Opening Pinwheel AI...");pwPlace();return}
+  if(r&&r.need){pwSay(r.need==="setup"?"Pinwheel AI is not set up yet. It takes one button on its page.":"One step left: paste your free NVIDIA key on the Pinwheel AI page.","Open the Pinwheel AI page",()=>go("Pinwheel AI"));
+    PWS.timer=setTimeout(pwStart,3000);return}
+  pwSay(esc((r&&r.error)||"Pinwheel AI did not start."),"Try again",()=>{pwSay("Starting Pinwheel AI...");pwStart()})}
+function pwSide(open){PWS.open=open===undefined?!PWS.open:!!open;document.body.classList.toggle("pwopen",PWS.open);
+  localStorage.setItem("pwside",PWS.open?"1":"");clearTimeout(PWS.timer);
+  if(!PWS.open){pwPlace();return}
+  pwSay("Starting Pinwheel AI...");pwStart()}
+$("pwrl").onclick=()=>{PWS.ready=false;pwPlace(true);pwSay("Starting Pinwheel AI...");pwStart()};
+new ResizeObserver(()=>{if(PWS.open&&PWS.ready)pwPlace()}).observe($("pwview"));
+addEventListener("resize",()=>{if(PWS.open&&PWS.ready)pwPlace()});
+addEventListener("keydown",e=>{if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="j"){e.preventDefault();pwSide()}});
+addEventListener("pywebviewready",()=>{if(localStorage.getItem("pwside"))setTimeout(()=>pwSide(true),600)});
 
 async function preloadAll(){await loadSys(false)}
 
