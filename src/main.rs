@@ -14,6 +14,7 @@ mod procs;
 mod routines;
 mod startmenu;
 mod sysinfo;
+mod update;
 mod win;
 mod window;
 

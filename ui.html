@@ -491,6 +491,60 @@ body.pwopen .tools{flex-wrap:wrap;row-gap:8px}body.pwopen .tile{min-width:0}body
 @media (max-width:1180px){body.pwopen .side,body.pwopen .drag{width:216px}body.pwopen .search{width:220px}body.pwopen .drag .ver,body.pwopen .drag .beta{display:none}}
 body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 16px)}
 .pact{text-align:right}.pkeep{font-size:11px;color:var(--dim)}
+/* ===================================================== macOS style: same colours, a calmer and more native layout.
+   Everything here only restyles; delete this block to get the previous look back. */
+/* window: traffic lights on the left (the theme's own red, yellow and green) */
+.app .top{height:50px}
+.top .wc{order:-1;display:flex;align-items:center;gap:8px;height:100%;padding:0 0 0 14px}
+.top .wc button{width:12px;height:12px;padding:0;border:0;border-radius:50%;background:var(--bad);display:grid;place-items:center;transition:filter .1s}
+.top .wc button.x{order:-2;background:var(--bad)}
+.top .wc button:nth-child(1){order:-1;background:var(--warn)}
+.top .wc button:nth-child(2){background:var(--ok)}
+.top .wc button svg{width:7px;height:7px;opacity:0;stroke:rgba(0,0,0,.65);stroke-width:1.6;fill:none}
+.top .wc:hover button svg{opacity:1}
+.top .wc button:hover{filter:brightness(1.12)}.top .wc button:active{filter:brightness(.85)}
+.top .drag{width:206px;border-right:0;padding:0 12px 0 16px}
+.top .drag svg{width:18px;height:18px}.top .drag .nm{font-size:13px}
+.top .drag{gap:8px}.top .drag .nm{white-space:nowrap}.top .drag .ver{display:none}
+.page .tbl{border-radius:10px;overflow:hidden}.page .tbl .tr .n{display:none}.page .tbl .tr{grid-template-columns:minmax(150px,1fr) minmax(80px,240px) 64px}.page .tbl .cn{font-family:inherit;font-variant-numeric:tabular-nums}
+.top .search{margin:0 14px}.top .search input{border-radius:8px}
+/* sidebar: a source list, no numbering, rounded selection */
+.side{padding:8px 10px}
+.side .ni{height:29px;min-height:29px;border-radius:6px;font-size:13px}
+.side .ni .n{display:none}
+.side .ind{display:none}
+.side .ni.cur{background:color-mix(in srgb,var(--txt) 10%,transparent);color:var(--txt)}
+.side .ni .c,.side .ni.cur .c{font:11.5px/1 inherit;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--dim)}
+.side .lbl{font:600 11px/1.4 inherit;font-family:inherit;letter-spacing:0;text-transform:none;color:var(--dim);padding:14px 8px 4px}
+.sfoot .sb{border-radius:6px;font-weight:500}
+/* page: one clear title, plain section headings */
+.page .crumb{display:none}
+.page h1{font-size:24px;font-weight:700;letter-spacing:-.018em;margin-top:4px}
+.page .desc{font-size:13.5px;max-width:64ch}
+.page .gh{font:600 13px/1.4 inherit;font-family:inherit;letter-spacing:0;text-transform:none;color:var(--txt)}
+.page .gh span{font-weight:400;color:var(--dim)}
+/* grouped lists, like a settings pane */
+.page .list,.page .note,.page .tile{border-radius:10px}
+.page .list{overflow:hidden}
+.page .row .n,.page .row .sz,.page .meta{font-family:inherit;font-variant-numeric:tabular-nums}
+.page .tile b{letter-spacing:-.02em}
+.pwbtn.upd{color:var(--txt);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.page .rk,.page .tag{background:transparent;font-family:inherit;letter-spacing:0}
+/* controls */
+.btn{border-radius:7px;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.18)}
+.btn:active:not(:disabled),.pwbtn:active,.sfoot .sb:active{transform:scale(.97);transition:transform .08s ease-out}
+.pwbtn{border-radius:7px}
+.seg{border-radius:8px;padding:2px;gap:2px;background:color-mix(in srgb,var(--txt) 6%,transparent);border:0}
+.seg button{border:0;border-radius:6px;background:transparent}
+.seg button.on{background:color-mix(in srgb,var(--txt) 13%,transparent);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.mb{border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.toast{border-radius:12px}
+.log .lh span:first-child{font-family:inherit;font-weight:600}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--txt) 16%,transparent);border:3px solid transparent;background-clip:content-box;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--txt) 30%,transparent)}
+@media (max-width:1180px){body.pwopen .top .drag{width:154px}}
+@media (prefers-reduced-motion:reduce){.btn:active,.pwbtn:active,.sfoot .sb:active{transform:none}}
 </style>
 </head>
 <body>
@@ -505,6 +559,7 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
     </div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search tweaks" spellcheck="false"><kbd>Ctrl K</kbd></div>
     <div class="drag2 pywebview-drag-region"></div>
+    <button class="pwbtn upd" id="upbtn" onclick="doUpdate()" style="display:none"><svg class="i"><use href="#i-download"/></svg>Update</button>
     <button class="pwbtn" id="adbtn" onclick="go('Admin')" title="Post commands and tweaks" style="display:none"><svg class="i"><use href="#i-lock"/></svg>Admin</button>
     <button class="pwbtn" id="pwbtn" onclick="pwSide()" title="Pinwheel AI (Ctrl+J)"><svg class="i"><use href="#i-pinwheel"/></svg>AI</button>
     <div class="adm" id="adm"><i></i><span></span></div>
@@ -968,6 +1023,14 @@ function renderAdmin(){const head=`<div class="crumb">ank1 toolkit / admin</div>
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!await ask("Delete this post?","It disappears from everyone's From Ank1 page. What was already run stays as it is.",true,"Delete"))return;
     const r=await api().admin_delete(b.dataset.del)||{};if(!r.ok)return toast(r.error||"Not deleted","bad");admPosts=null;POSTS=null;render(false)})}
 addEventListener("pywebviewready",()=>setTimeout(admCheck,900));
+
+/* ---- the Update button: shows when there is a newer version; nothing is installed until it is pressed */
+let UPD=null;
+async function updCheck(){const r=await api().update_check().catch(()=>null);if(!r)return;UPD=r;const b=$("upbtn");b.style.display=r.available?"":"none";b.title="Update to "+(r.version||"the newest version")}
+async function doUpdate(){if(!UPD||!UPD.available)return;
+  if(!await ask("Update Ank1 Toolkit?","It updates to "+UPD.version+", closes and opens again by itself. Your settings and undo history stay.",false,"Update"))return;
+  toast("Updating...","ok");const r=await api().update_apply()||{};if(!r.ok)return toast(r.error||"The update did not work","bad");api().close()}
+addEventListener("pywebviewready",()=>{setTimeout(updCheck,2500);setInterval(updCheck,10*60e3)});
 
 /* ===================================================== owner page
    Shown only when the terminal launcher saved an owner pass (it does that only for the site owner's email) and
