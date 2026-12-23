@@ -200,6 +200,9 @@ pub fn setup() -> Value {
 /// Gets Pinwheel ready for the toolkit's side panel: model server and assistant running, without opening a browser.
 /// `need` says what the page has to ask for first.
 pub fn panel() -> Value {
+    if crate::account::email().is_none() {
+        return json!({ "ok": false, "need": "signin" });
+    }
     let d = dir();
     if !d.join("server.js").exists() || !Path::new(NODE).exists() || !model_server().exists() {
         return json!({ "ok": false, "need": "setup" });
@@ -280,13 +283,16 @@ pub fn key_page() -> Value {
     if !listening(MODEL_PORT) {
         return json!({ "ok": false, "error": "The model server did not start. Restart the PC and try again." });
     }
-    shell_open(&format!("http://127.0.0.1:{MODEL_PORT}/admin"));
+    win::open_url(&format!("http://127.0.0.1:{MODEL_PORT}/admin"));
     json!({ "ok": true })
 }
 
 /// Opens Pinwheel AI the way its desktop shortcut does: the start script asks for admin rights for the assistant
 /// only, and the window opens in Chrome or Edge as the normal user.
 pub fn open() -> Value {
+    if crate::account::email().is_none() {
+        return json!({ "ok": false, "error": "Sign in first, in the Pinwheel panel on the right." });
+    }
     let d = dir();
     if !d.join("server.js").exists() || !Path::new(NODE).exists() || !model_server().exists() {
         return json!({ "ok": false, "error": "Set up Pinwheel AI first." });
@@ -297,8 +303,16 @@ pub fn open() -> Value {
             return json!({ "ok": false, "error": format!("Could not update Pinwheel AI: {e}") });
         }
     }
+    remember_browser(&d);
     shell_open(&d.join("Start Pinwheel AI.vbs").to_string_lossy());
     json!({ "ok": true })
+}
+
+/// Tells Pinwheel's start script which browser is this PC's main one.
+fn remember_browser(d: &Path) {
+    if let Some(exe) = win::browser() {
+        let _ = std::fs::write(d.join("browser.txt"), exe);
+    }
 }
 
 /// Asks a running Pinwheel to quit (its own /api/quit, with its token) and waits until it has.

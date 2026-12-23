@@ -251,7 +251,7 @@ fn side_panel(window: &tao::window::Window, context: &mut wry::WebContext, bound
     let url = crate::pinwheel::panel_url()?;
     let outside = |u: &str| {
         if (u.starts_with("https://") || u.starts_with("http://127.0.0.1:")) && u.chars().all(|c| c.is_ascii_graphic() && c != '"') {
-            crate::pinwheel::shell_open(u);
+            crate::win::open_url(u);
         }
     };
     WebViewBuilder::new_as_child(window)

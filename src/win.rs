@@ -269,6 +269,67 @@ pub fn cut(s: &str, n: usize) -> String {
     }
 }
 
+// ------------------------------------------------------------------ the web browser
+/// The program in a registry "open" command line, if it is really there.
+fn program_of(command: &str) -> Option<String> {
+    let c = command.trim();
+    let exe = match c.strip_prefix('"') {
+        Some(rest) => rest.split('"').next().unwrap_or(""),
+        None => c.split_inclusive(".exe").next().unwrap_or(""),
+    };
+    let exe = expand(exe);
+    (exe.to_ascii_lowercase().ends_with(".exe") && std::path::Path::new(&exe).is_file()).then_some(exe)
+}
+
+fn registered(hive: &str, key: &str) -> Option<String> {
+    let (ok, _, v) = reg_get(hive, key, "");
+    ok.then(|| v.as_str().and_then(program_of)).flatten()
+}
+
+/// The browser to open links in: the one set as default, if it is still installed. A default left over from an
+/// uninstalled browser makes Windows show "Get an app to open this link", so then an installed one is used.
+pub fn browser() -> Option<String> {
+    let (ok, _, id) = reg_get("HKCU", r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice", "ProgId");
+    if let Some(id) = id.as_str().filter(|_| ok) {
+        let key = format!(r"Software\Classes\{id}\shell\open\command");
+        if let Some(exe) = registered("HKCU", &key).or_else(|| registered("HKLM", &key)) {
+            return Some(exe);
+        }
+    }
+    let mut found = vec![];
+    for hive in ["HKCU", "HKLM"] {
+        let list = r"SOFTWARE\Clients\StartMenuInternet";
+        for name in reg_subkeys(hive, list) {
+            if let Some(exe) = registered(hive, &format!(r"{list}\{name}\shell\open\command")) {
+                found.push(exe);
+            }
+        }
+    }
+    // the common ones first; Internet Explorer only if there is nothing else
+    let rank = |exe: &String| {
+        let e = exe.to_ascii_lowercase();
+        ["chrome.exe", "brave.exe", "msedge.exe", "firefox.exe", "opera", "vivaldi.exe"].iter().position(|n| e.contains(n)).unwrap_or(if e.ends_with("iexplore.exe") { 99 } else { 50 })
+    };
+    found.into_iter().min_by_key(rank)
+}
+
+/// Opens a web address in the main browser, as the signed-in user. The toolkit runs as administrator and a browser
+/// started straight from it would be too (or not start at all), so a shortcut is made and Explorer opens it.
+pub fn open_url(url: &str) {
+    if !(url.starts_with("https://") || url.starts_with("http://")) || !url.chars().all(|c| c.is_ascii_graphic() && c != '"') {
+        return;
+    }
+    let explorer = format!(r"{}\explorer.exe", std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into()));
+    let link = browser().and_then(|exe| {
+        let lnk = format!(r"{}\open-link.lnk", local_data());
+        let _ = std::fs::create_dir_all(local_data());
+        let _ = std::fs::remove_file(&lnk);
+        ps(&format!("$l=(New-Object -ComObject WScript.Shell).CreateShortcut({}); $l.TargetPath={}; $l.Arguments={}; $l.Save()", q(&lnk), q(&exe), q(url)));
+        std::path::Path::new(&lnk).is_file().then_some(lnk)
+    });
+    let _ = Command::new(explorer).arg(link.as_deref().unwrap_or(url)).spawn();
+}
+
 // ------------------------------------------------------------------ environment / paths
 pub fn expand(s: &str) -> String {
     let mut out = String::new();

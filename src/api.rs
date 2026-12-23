@@ -126,6 +126,8 @@ pub fn call(ctx: &Ctx, name: &str, args: &[Value]) -> Value {
         }
 
         // ---------------- Pinwheel AI (pinwheel.rs; in every plan)
+        "account_signin" => crate::account::signin(),
+        "account_poll" => crate::account::poll(),
         "pinwheel_status" => crate::pinwheel::status(),
         "pinwheel_panel" => crate::pinwheel::panel(),
         "pinwheel_setup" => crate::pinwheel::setup(),
@@ -134,6 +136,9 @@ pub fn call(ctx: &Ctx, name: &str, args: &[Value]) -> Value {
         "pinwheel_full" => crate::pinwheel::set_full(boolarg(args, 0)),
         "pinwheel_folder" => crate::pinwheel::folder(),
         "pinwheel_remove" => crate::pinwheel::remove(),
+        // ---------------- From Ank1: the owner's signed posts (posts.rs; in every plan)
+        "posts_list" => crate::posts::list(),
+        "posts_apply" => crate::posts::apply(&s(args, 0), boolarg(args, 1)),
         _ => Value::Null,
     }
 }
@@ -243,13 +248,8 @@ fn open_target(target: &str) {
     use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::Shell::ShellExecuteW;
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-    // A web link goes through Explorer: the toolkit runs as administrator, and opening a browser straight from an
-    // elevated process often does nothing (the browser refuses to start elevated, or opens nowhere). Explorer
-    // runs as the normal user, so the link opens in the user's own browser.
     if target.starts_with("https://") {
-        if target.chars().all(|c| c.is_ascii_graphic() && c != '"') {
-            let _ = std::process::Command::new(format!(r"{}\explorer.exe", std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into()))).arg(target).spawn();
-        }
+        win::open_url(target);
         return;
     }
     if std::path::Path::new(target).exists() {

@@ -2,12 +2,14 @@
 #![windows_subsystem = "windows"]
 #![allow(dead_code, unused_imports, unused_variables)] // shared modules carry helpers only the full edition uses
 
+mod account;
 mod api;
 mod commands;
 mod data;
 mod engine;
 mod json;
 mod pinwheel;
+mod posts;
 mod procs;
 mod routines;
 mod startmenu;

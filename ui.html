@@ -326,7 +326,7 @@ h1 .hi .i{width:17px;height:17px}
 .rsn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 16px;align-items:start}.rsn+.rsn{border-top:1px solid rgba(255,255,255,.06)}
 .rsn .pt{font:12px var(--mono);text-align:right;padding-top:1px}.rsn .tt{font-weight:600}.rsn .td{color:var(--mut);font-size:12.5px;margin-top:2px}
 .rsn.bad .pt{color:var(--bad)}.rsn.warn .pt{color:var(--warn)}.rsn.good .pt{color:var(--ok)}.rsn.info .pt{color:var(--mut)}
-.scr{display:grid;grid-template-columns:64px minmax(0,1fr) 130px;gap:14px;align-items:center;padding:10px 16px;cursor:pointer}.scr+.scr{border-top:1px solid rgba(255,255,255,.06)}
+.pscr{display:grid;grid-template-columns:64px minmax(0,1fr) 130px;gap:14px;align-items:center;padding:10px 16px;cursor:pointer}.scr+.pscr{border-top:1px solid rgba(255,255,255,.06)}
 .scr:hover{background:rgba(255,255,255,.03)}.scp{font:600 13px var(--mono);text-align:right}
 .engok{color:var(--ok)}.engoff{color:var(--warn)}
 .tag.osst,.tag.clst{display:inline-flex;align-items:center;gap:4px}.tag.osst .i,.tag.clst .i{width:11px;height:11px}
@@ -477,8 +477,12 @@ body{background:var(--bg)}
 .pwbtn{display:flex;align-items:center;gap:6px;height:28px;margin-right:14px;padding:0 11px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--mut);font:12px inherit;font-family:inherit;cursor:pointer}
 .pwbtn:hover,body.pwopen .pwbtn{color:var(--txt);border-color:var(--acc)}
 .pwp{display:none;width:var(--pww);flex:none;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--side)}
-body{--pww:clamp(360px,36vw,480px)}
+body{--pww:clamp(340px,29vw,400px)}
 body.pwopen .pwp{display:flex}
+.pwgrip{display:none;width:7px;flex:none;cursor:col-resize;background:var(--side);border-left:1px solid var(--line);touch-action:none}
+.pwgrip:hover,body.pwdrag .pwgrip{background:var(--acc)}body.pwdrag{cursor:col-resize;-webkit-user-select:none;user-select:none}
+body.pwopen .pwgrip{display:block}
+body.pwmax .pwgrip,body.pwmax main,body.pwmax .side{display:none}body.pwmax .pwp{width:100%;flex:1;border-left:0}body.pwmax #modal{right:0}body.pwmax #toasts{right:16px}
 .pwph{display:flex;align-items:center;gap:8px;height:36px;flex:none;padding:0 8px 0 14px;border-bottom:1px solid var(--line);font-size:12.5px}
 .pwph .sp{flex:1}.pwph button{display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--mut);cursor:pointer}
 .pwph button:hover{background:var(--surf2);color:var(--txt)}
@@ -501,7 +505,8 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
     </div>
     <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search tweaks" spellcheck="false"><kbd>Ctrl K</kbd></div>
     <div class="drag2 pywebview-drag-region"></div>
-    <button class="pwbtn" id="pwbtn" onclick="pwSide()" title="Pinwheel AI side panel (Ctrl+J)"><svg class="i"><use href="#i-pinwheel"/></svg>Pinwheel</button>
+    <button class="pwbtn" id="adbtn" onclick="go('Admin')" title="Post commands and tweaks" style="display:none"><svg class="i"><use href="#i-lock"/></svg>Admin</button>
+    <button class="pwbtn" id="pwbtn" onclick="pwSide()" title="Pinwheel AI (Ctrl+J)"><svg class="i"><use href="#i-pinwheel"/></svg>AI</button>
     <div class="adm" id="adm"><i></i><span></span></div>
     <div class="wc">
       <button onclick="api().minimize()" title="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
@@ -530,10 +535,13 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
         <span>LOG</span><span class="last" id="last">ready</span><svg class="i" style="width:12px"><use href="#i-up"/></svg></div>
         <div class="lb" id="lb"></div></div>
     </main>
+    <div class="pwgrip" id="pwgrip" title="Drag to resize · double-click to reset"></div>
     <section class="pwp" id="pwp">
       <div class="pwph"><svg class="i"><use href="#i-pinwheel"/></svg><b>Pinwheel AI</b><span class="sp"></span>
+        <button onclick="go('Pinwheel AI')" title="Pinwheel AI setup, permission and models"><svg class="i"><use href="#i-sliders"/></svg></button>
+        <button id="pwmx" title="Maximize"><svg class="i"><use href="#i-screen"/></svg></button>
         <button id="pwrl" title="Reload"><svg class="i"><use href="#i-refresh"/></svg></button>
-        <button onclick="pwSide(false)" title="Close the panel"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <button onclick="pwSide(false)" title="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
       <div class="pwview" id="pwview"></div>
     </section>
   </div>
@@ -605,14 +613,20 @@ const api=()=>window.pywebview.api, $=id=>document.getElementById(id);
         if(r&&typeof r.then==="function"){el.dataset.busy="1";el.setAttribute("aria-busy","true");
           const done=()=>{delete el.dataset.busy;el.removeAttribute("aria-busy")};r.then(done,done)}
         return r})}})})();
-const ICON={"Owner":"lock","Overview":"grid","System":"monitor","General Configuration":"sliders","Interface Tweaks":"layout","Performance":"gauge","Network":"globe",
+const ICON={"From Ank1":"download","Admin":"lock","Owner":"lock","Overview":"grid","System":"monitor","General Configuration":"sliders","Interface Tweaks":"layout","Performance":"gauge","Network":"globe",
   "NVIDIA":"chip","AMD":"chip","Advanced Configuration":"wrench","Security":"lock","Cleanup":"trash","Troubleshooting":"buoy"};
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
-const COL={"Owner":"#e0af68","Overview":"#7aa2f7","System":"#bb9af7","General Configuration":"#7aa2f7","Interface Tweaks":"#c099ff","Performance":"#ff9e64",
+const COL={"From Ank1":"#9ece6a","Admin":"#e0af68","Owner":"#e0af68","Overview":"#7aa2f7","System":"#bb9af7","General Configuration":"#7aa2f7","Interface Tweaks":"#c099ff","Performance":"#ff9e64",
   "Network":"#4fd6be","NVIDIA":"#8cc63f","AMD":"#f7768e","Advanced Configuration":"#e0af68","Security":"#f7768e","Cleanup":"#9ece6a","Troubleshooting":"#7dcfff"};
 const SPECCOL={cpu:"#ff9e64",ram:"#4fd6be",chip:"#8cc63f",board:"#e0af68",disk:"#7dcfff",monitor:"#bb9af7",globe:"#7aa2f7",win:"#7aa2f7",plug:"#c099ff"};
 function setColor(c){document.documentElement.style.setProperty("--c",COL[c]||"#7aa2f7")}
-const TOOLS=["Pinwheel AI"];
+const TOOLS=[];
+// the Tools menu, in groups of things that belong together (each edition shows the groups it has tools for)
+const TGROUPS=[["Gaming & performance",["Game Optimizations","Overclock","CPU Tuning","BIOS Tweaks","Display"]],["Apps & startup",["Install Apps","Uninstaller","Startup"]],
+  ["Files & safety",["File Scanner","File Search"]],["Drivers & devices",["Drivers","Device Cleanup"]],["Network",["DNS Benchmark","Network Test"]],["Windows media",["Bootable USB","ISO Debloater"]]];
+function toolNav(add,nav){const head=t=>{const l=document.createElement("div");l.className="lbl";l.textContent=t;nav.appendChild(l)},left=new Set(TOOLS);
+  for(const [name,list] of TGROUPS){const have=list.filter(c=>left.has(c));if(!have.length)continue;head(name);have.forEach(c=>{add(c,0);left.delete(c)})}
+  if(left.size){head("More tools");left.forEach(c=>add(c,0))}}
 Object.assign(ICON,{"BIOS Tweaks":"board","File Scanner":"shield","Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
 Object.assign(COL,{"BIOS Tweaks":"#eed49f","File Scanner":"#8cbf91","Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -624,8 +638,8 @@ function toast(m,k=""){const t=document.createElement("div");t.className="toast 
 function log(m,k=""){const d=document.createElement("div");d.innerHTML=`<span class="t">${new Date().toTimeString().slice(0,8)}</span><span class="${k}">${esc(m)}</span>`;
   $("lb").appendChild(d);$("lb").scrollTop=1e9;$("last").textContent=m.trim()}
 window.ui={log};
-function ask(title,body,danger,ok){return new Promise(r=>{$("mb").className="mb"+(danger?" danger":"");
-  $("mb").innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p><div class="mr"><button class="btn" id="mn">Cancel</button><button class="btn ${danger?"red":"pri"}" id="my">${esc(ok)}</button></div>`;
+function ask(title,body,danger,ok,code){return new Promise(r=>{$("mb").className="mb"+(danger?" danger":"");
+  $("mb").innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${code?`<pre class="pscode">${esc(code)}</pre>`:""}<div class="mr"><button class="btn" id="mn">Cancel</button><button class="btn ${danger?"red":"pri"}" id="my">${esc(ok)}</button></div>`;
   $("modal").classList.add("show");const f=v=>{$("modal").classList.remove("show");r(v)};$("mn").onclick=()=>f(false);$("my").onclick=()=>f(true)})}
 
 /* ---------- helpers */
@@ -636,20 +650,20 @@ function catStats(c){const it=S.tweaks.filter(t=>t.cat===c&&real(t));return{n:it
 /* ---------- navigation */
 function buildNav(){const nav=$("nav");nav.querySelectorAll(".ni,.lbl").forEach(n=>n.remove());
   const add=(c,i)=>{const d=document.createElement("div");d.className="ni";d.dataset.c=c;d.style.setProperty("--ic",COL[c]);
-    let count="";if(c!=="Overview"&&c!=="System"&&c!=="Owner"&&!TOOLS.includes(c)){const s=catStats(c);count=vendorMissing(c)?"n/a":S.stale&&!S.tweaks.some(t=>t.cat===c&&t.status!=null)?"…":(s.n?`${s.a}/${s.n}`:S.tweaks.filter(t=>t.cat===c).length)}
+    let count="";if(c!=="Overview"&&c!=="System"&&c!=="Owner"&&c!=="From Ank1"&&!TOOLS.includes(c)){const s=catStats(c);count=vendorMissing(c)?"n/a":S.stale&&!S.tweaks.some(t=>t.cat===c&&t.status!=null)?"…":(s.n?`${s.a}/${s.n}`:S.tweaks.filter(t=>t.cat===c).length)}
     d.innerHTML=`<span class="n">${i?String(i).padStart(2,"0"):""}</span>${ic(ICON[c])}<span>${c}</span><span class="c">${count}</span>`;
     d.onclick=()=>{$("q").value="";q="";go(c)};nav.appendChild(d)};
-  add("Overview",0);add("System",0);if(OWN)add("Owner",0);const l=document.createElement("div");l.className="lbl";l.textContent="Configuration";nav.appendChild(l);
+  add("Overview",0);add("System",0);add("From Ank1",0);if(OWN)add("Owner",0);const l=document.createElement("div");l.className="lbl";l.textContent="Configuration";nav.appendChild(l);
   S.cats.forEach((c,i)=>add(c,i+1));
-  if(TOOLS.length&&!S.free){const l2=document.createElement("div");l2.className="lbl";l2.textContent="Tools";nav.appendChild(l2);TOOLS.forEach(c=>add(c,0))}const pro=document.createElement("div");pro.className="lbl";pro.style.cursor="pointer";pro.textContent="More tweaks and tools: get the Toolkit ↗";pro.onclick=()=>api().open_target("https://ank1toolkit.net");nav.appendChild(pro);place()}
+  if(TOOLS.length&&!S.free){toolNav(add,nav)}const pro=document.createElement("div");pro.className="lbl";pro.style.cursor="pointer";pro.textContent="More tweaks and tools: get the Toolkit ↗";pro.onclick=()=>api().open_target("https://ank1toolkit.net");nav.appendChild(pro);place()}
 function place(){const a=[...document.querySelectorAll(".ni")].find(n=>n.dataset.c===cur);
   document.querySelectorAll(".ni").forEach(n=>n.classList.toggle("cur",n===a));
   $("ind").style.opacity=a?1:0;if(a){$("ind").style.transform=`translateY(${a.offsetTop}px)`;$("ind").style.setProperty("--nc",COL[cur])}}
-function go(c){if(c!==cur){tfilt="";tseg="all"}cur=c;filt="all";setColor(c);place();render(false);$("scroll").scrollTop=0}
+function go(c){pwMax(false);if(c!==cur){tfilt="";tseg="all"}cur=c;filt="all";setColor(c);place();render(false);$("scroll").scrollTop=0}
 
 /* ---------- views */
-function render(anim){const p=$("page");q?renderSearch():cur==="Owner"&&OWN?renderOwner():cur==="Selected"?renderSelected():cur==="Overview"?renderOverview():cur==="System"?renderSystem():TOOLS.includes(cur)?renderTool():renderCat();
-  $("act").style.display=(!q&&(TOOLS.includes(cur)||cur==="Owner"||(cur==="System"&&sysTab==="run")))?"none":"";
+function render(anim){const p=$("page");q?renderSearch():cur==="Owner"&&OWN?renderOwner():cur==="Admin"&&ADM?renderAdmin():cur==="From Ank1"?renderPosts():cur==="Pinwheel AI"?renderPinwheel():cur==="Selected"?renderSelected():cur==="Overview"?renderOverview():cur==="System"?renderSystem():TOOLS.includes(cur)?renderTool():renderCat();
+  $("act").style.display=(!q&&(TOOLS.includes(cur)||cur==="Pinwheel AI"||cur==="Owner"||cur==="Admin"||cur==="From Ank1"||(cur==="System"&&sysTab==="run")))?"none":"";
   if(anim){p.classList.remove("in");void p.offsetWidth;p.classList.add("in")}upd()}
 
 /* ---------- system page */
@@ -826,27 +840,52 @@ function renderPinwheel(){const head=th("Pinwheel AI");clearTimeout(pwT);
     if(!await ask("Remove Pinwheel AI?","The Pinwheel AI Code folder goes to the Recycle Bin, with his chats and memory, and his shortcuts are removed. Node.js, the model server and your key stay.",true,"Remove"))return;
     const r=await api().pinwheel_remove();if(!r||!r.ok)return toast((r&&r.error)||"Could not remove it","bad");toast("Pinwheel AI is in the Recycle Bin","ok");PW=null;render(false)}}
 
-/* ---- Pinwheel AI side panel. The toolkit lays a second web view over #pwview (window.rs); this page only says where. */
-let PWS={open:false,ready:false,timer:0,busy:false};
-function pwPlace(reload){if(!window.ipc)return;const on=PWS.open&&PWS.ready,r=on?$("pwview").getBoundingClientRect():null;
-  window.ipc.postMessage(JSON.stringify(on?{sys:"side",on:true,x:r.left,y:r.top,w:r.width,h:r.height,reload:!!reload}:{sys:"side",on:false,reload:!!reload}))}
+/* ---- Pinwheel AI side panel, opened and closed with the AI button, in every edition. The toolkit lays a second web view over #pwview
+   (window.rs); this page only says where. Pinwheel is used after signing in to an ank1toolkit.net account. */
+let PWS={open:false,max:false,drag:false,ready:false,timer:0,busy:false,code:"",tries:0}; // tries: quiet retries before an error is shown
+function pwPlace(reload){if(!window.ipc)return;const r=PWS.open&&PWS.ready&&!PWS.drag?$("pwview").getBoundingClientRect():null;
+  window.ipc.postMessage(JSON.stringify(r?{sys:"side",on:true,x:r.left,y:r.top,w:r.width,h:r.height,reload:!!reload}:{sys:"side",on:false,reload:!!reload}))}
 function pwSay(text,btn,fn){$("pwview").innerHTML=`<div>${text}</div>${btn?`<button class="btn pri" id="pwgo">${btn}</button>`:""}`;if(btn)$("pwgo").onclick=fn}
-async function pwStart(){clearTimeout(PWS.timer);if(!PWS.open||PWS.busy)return;PWS.busy=true;
-  let r;try{r=await api().pinwheel_panel()}catch(e){r={error:String(e)}}PWS.busy=false;if(!PWS.open)return;
+function pwSignAsk(note){pwSay(`<b>Sign in to use Pinwheel AI.</b><br>One free ank1toolkit.net account, with your email (Gmail works). Your browser opens; approve there and come back.${note?"<br><br>"+esc(note):""}`,"Sign in",pwSignIn)}
+async function pwSignIn(){clearTimeout(PWS.timer);pwSay("Opening your browser...");const r=await api().account_signin()||{};
+  if(!r.ok)return pwSignAsk(r.error||"Could not start the sign-in.");PWS.code=r.code;
+  pwSay(`Approve this code in your browser:<br><b style="font:600 22px var(--mono);letter-spacing:.08em">${esc(r.code)}</b><br>This panel continues by itself.`,"Start again",pwSignIn);PWS.timer=setTimeout(pwWait,2500)}
+async function pwWait(){const r=await api().account_poll()||{};if(r.status==="approved"){PWS.code="";pwStart();return}
+  if(r.status==="pending"){PWS.timer=setTimeout(pwWait,2500);return}PWS.code="";pwSignAsk("The code ran out or was refused.")}
+async function pwStart(){if(!PWS.open||PWS.busy||PWS.code)return;clearTimeout(PWS.timer);PWS.busy=true;
+  let r;try{r=await api().pinwheel_panel()}catch(e){r={error:String(e)}}PWS.busy=false;
   PWS.ready=!!(r&&r.ok);
-  if(PWS.ready){pwSay("Opening Pinwheel AI...");pwPlace();return}
-  if(r&&r.need){pwSay(r.need==="setup"?"Pinwheel AI is not set up yet. It takes one button on its page.":"One step left: paste your free NVIDIA key on the Pinwheel AI page.","Open the Pinwheel AI page",()=>go("Pinwheel AI"));
+  if(PWS.ready){PWS.tries=0;pwSay("Opening Pinwheel AI...");pwPlace();return}
+  if(r&&r.need==="signin")return pwSignAsk();
+  if(r&&r.need){pwSay(r.need==="setup"?"Pinwheel AI is not set up yet. It takes one button.":"One step left: paste your free NVIDIA key.","Set up Pinwheel AI",()=>go("Pinwheel AI"));
     PWS.timer=setTimeout(pwStart,3000);return}
-  pwSay(esc((r&&r.error)||"Pinwheel AI did not start."),"Try again",()=>{pwSay("Starting Pinwheel AI...");pwStart()})}
-function pwSide(open){PWS.open=open===undefined?!PWS.open:!!open;document.body.classList.toggle("pwopen",PWS.open);
-  localStorage.setItem("pwside",PWS.open?"1":"");clearTimeout(PWS.timer);
-  if(!PWS.open){pwPlace();return}
-  pwSay("Starting Pinwheel AI...");pwStart()}
-$("pwrl").onclick=()=>{PWS.ready=false;pwPlace(true);pwSay("Starting Pinwheel AI...");pwStart()};
+  // right after opening, the licence may still be checking and Pinwheel still starting: that is not an error yet
+  if(++PWS.tries<10){pwSay("Starting Pinwheel AI...");PWS.timer=setTimeout(pwStart,2000);return}
+  pwSay(esc((r&&r.error)||"Pinwheel AI did not start."),"Try again",()=>{PWS.tries=0;pwSay("Starting Pinwheel AI...");pwStart()})}
+/* the panel's width: dragged with the bar on its left edge, or the whole window with the maximize button */
+function pwWidth(w){if(!w)return document.body.style.removeProperty("--pww");
+  document.body.style.setProperty("--pww",Math.round(Math.max(340,Math.min(w,Math.max(340,innerWidth-560))))+"px")}
+function pwMax(on){PWS.max=on===undefined?!PWS.max:!!on;document.body.classList.toggle("pwmax",PWS.max);$("pwmx").title=PWS.max?"Make smaller":"Maximize"}
+$("pwmx").onclick=()=>pwMax();
+pwWidth(+localStorage.getItem("pww")||0);
+$("pwgrip").onpointerdown=e=>{e.preventDefault();$("pwgrip").setPointerCapture(e.pointerId);PWS.drag=true;document.body.classList.add("pwdrag");pwPlace()};
+$("pwgrip").onpointermove=e=>{if(PWS.drag)pwWidth(innerWidth-e.clientX)};
+$("pwgrip").onpointerup=$("pwgrip").onpointercancel=()=>{if(!PWS.drag)return;PWS.drag=false;document.body.classList.remove("pwdrag");
+  localStorage.setItem("pww",$("pwp").offsetWidth);if(PWS.ready)pwPlace()};
+$("pwgrip").ondblclick=()=>{localStorage.removeItem("pww");pwWidth(0)};
+addEventListener("resize",()=>{const w=+localStorage.getItem("pww")||0;if(w)pwWidth(w)});
+function pwSide(open){PWS.open=open===undefined?!PWS.open:!!open;if(!PWS.open)pwMax(false);document.body.classList.toggle("pwopen",PWS.open);
+  localStorage.setItem("pwai",PWS.open?"1":"");
+  if(!PWS.open){if(!PWS.code)clearTimeout(PWS.timer);pwPlace();return}
+  if(PWS.code)return; // still waiting for the sign-in: its code stays on screen
+  if(PWS.ready)return pwPlace();
+  PWS.tries=0;pwSay("Starting Pinwheel AI...");pwStart()}
+addEventListener("keydown",e=>{if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="j"){e.preventDefault();pwSide()}});
+$("q").addEventListener("input",()=>pwMax(false));
+$("pwrl").onclick=()=>{PWS.tries=0;PWS.ready=false;PWS.code="";pwPlace(true);pwSay("Starting Pinwheel AI...");pwStart()};
 new ResizeObserver(()=>{if(PWS.open&&PWS.ready)pwPlace()}).observe($("pwview"));
 addEventListener("resize",()=>{if(PWS.open&&PWS.ready)pwPlace()});
-addEventListener("keydown",e=>{if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==="j"){e.preventDefault();pwSide()}});
-addEventListener("pywebviewready",()=>{if(localStorage.getItem("pwside"))setTimeout(()=>pwSide(true),600)});
+addEventListener("pywebviewready",()=>{if(localStorage.getItem("pwai"))setTimeout(()=>pwSide(true),600)}); // closed unless it was left open
 
 async function preloadAll(){await loadSys(false)}
 
@@ -867,6 +906,68 @@ function groupsHTML(items){const groups=[...new Set(items.map(t=>t.grp))];let i=
 
 function bindRows(){document.querySelectorAll(".row").forEach(r=>{if(r.classList.contains("na"))return;
   r.onclick=()=>{const id=r.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);r.classList.toggle("sel");upd()}})}
+
+/* ===================================================== From Ank1 (the owner's posts) and the Admin panel
+   A post is a command or tweak with its script. The toolkit checks the owner's signature (posts.rs); this page only
+   shows the script and sends the post's id. The Admin page appears only where the signing key is (publish.rs). */
+let POSTS=null,ADM=null,admPosts=null,draft={title:"",desc:"",plans:["beta","toolkit","pro"],script:null,undo:null};
+document.head.insertAdjacentHTML("beforeend",`<style>.pscode{max-height:220px;overflow:auto;margin:8px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font:11.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;user-select:text;-webkit-user-select:text}
+.frm{display:grid;gap:10px;margin-bottom:22px}.frm input[type=text],.frm input[type=password],.frm textarea{width:100%;padding:8px 11px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--txt);font:13px inherit;font-family:inherit;outline:none}
+.frm input:focus,.frm textarea:focus{border-color:var(--acc)}.frm .line{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.frm label{display:flex;gap:6px;align-items:center;cursor:pointer}</style>`);
+const PLANL={beta:"Free Beta",toolkit:"Toolkit",pro:"Pro"};
+const planTags=a=>(a||[]).map(p=>`<span class="tag">${PLANL[p]||esc(p)}</span>`).join(" ");
+function renderPosts(){const head=`<div class="crumb">ank1 toolkit / from ank1</div><h1><span class="hi">${ic("download")}</span>From Ank1</h1>
+   <div class="desc">New commands and tweaks from the maker of the toolkit. Each one is signed by Ank1 and shows its full script before it runs. Scripts run as administrator: create a restore point first if you are unsure.</div>`;
+  if(!POSTS){$("page").innerHTML=head+skel();api().posts_list().then(r=>{POSTS=r||{error:"No answer from the toolkit."};if(cur==="From Ank1")render(false)}).catch(e=>{POSTS={error:String(e)};if(cur==="From Ank1")render(false)});return}
+  const list=POSTS.posts||[];
+  $("page").innerHTML=head+`<div class="tools"><span class="sp"></span><button class="btn" id="prf">${ic("refresh")}Refresh</button></div>`+
+   (POSTS.error?emptyMsg(esc(POSTS.error)):!list.length?emptyMsg("Nothing posted yet. New commands and tweaks show up here."):
+   `<div class="list">${list.map(p=>`<div class="row brow"><div class="tx"><div class="tt">${esc(p.title)} <span class="tag ${p.undo?"okt":""}">${p.undo?"Tweak":"Command"}</span></div>
+     <div class="td">${esc(p.desc||"")}</div><div class="td">${esc(p.script.name)} · ${new Date(p.at*1000).toLocaleDateString()}</div>
+     <details><summary class="td">Show the script</summary><pre class="pscode">${esc(p.script.text)}</pre></details></div>
+     <button class="btn pri" data-run="${esc(p.id)}">${p.undo?"Apply":"Run"}</button>${p.undo?`<button class="btn" data-undo="${esc(p.id)}">Undo</button>`:""}</div>`).join("")}</div>`);
+  $("prf").onclick=()=>{POSTS=null;render(false)};
+  document.querySelectorAll("[data-run],[data-undo]").forEach(b=>b.onclick=async()=>{const undo=!!b.dataset.undo,p=list.find(x=>x.id===(b.dataset.run||b.dataset.undo)),s=undo?p.undo:p.script;
+    if(!S.admin)return toast("Run as administrator first","bad");
+    if(!await ask((undo?"Undo ":"Run ")+p.title+"?","This script runs as administrator on this PC.",true,undo?"Undo":"Run it",s.text))return;
+    const r=await api().posts_apply(p.id,undo)||{};
+    if(r.output)ui.log(r.output,r.ok?"ok":"err");
+    toast(r.ok?(undo?"Undone":"Done")+(r.output?". The output is in the log below.":""):(r.error||"It did not work"),r.ok?"ok":"bad")})}
+function admCheck(){api().admin_state().then(a=>{ADM=a&&a.owner?a:null;const b=$("adbtn");if(b)b.style.display=ADM?"":"none"}).catch(()=>{})}
+function renderAdmin(){const head=`<div class="crumb">ank1 toolkit / admin</div><h1><span class="hi">${ic("lock")}</span>Admin</h1>
+   <div class="desc">Only you see this: it appears on the PC that holds your signing key. Post a command or tweak, choose who gets it, and it shows up on their From Ank1 page.</div>`;
+  const site="https://ank1toolkit.net",links=`<div class="tools">${OWN?`<button class="btn" id="adow">${ic("gauge")}Sales and users</button>`:""}<button class="btn" id="adweb">${ic("globe")}Website admin</button><button class="btn" data-l="${site}/account/">${ic("login")}Accounts</button><span class="sp"></span>${ADM.unlocked?`<button class="btn" id="adlock">${ic("lock")}Lock</button>`:""}</div>`;
+  const bindLinks=()=>{if($("adow"))$("adow").onclick=()=>go("Owner");$("adweb").onclick=()=>api().open_target(site+"/admin/");
+    document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>api().open_target(b.dataset.l));
+    if($("adlock"))$("adlock").onclick=async()=>{await api().admin_lock();ADM.unlocked=false;admPosts=null;render(false)}};
+  if(!ADM.unlocked){const first=ADM.needsPassword;
+    $("page").innerHTML=head+links+`<div class="note">${ic("lock")}<div><b>${first?"Set your signing password first.":"Unlock to post."}</b> ${first?"It protects the key that signs your posts, so no other program on this PC can post in your name. At least 10 characters. If you lose it, a new key and a new app version are needed.":"Type your signing password."}</div></div>
+     <div class="frm"><input type="password" id="adp" placeholder="Signing password" autocomplete="off">${first?`<input type="password" id="adp2" placeholder="The same password again" autocomplete="off">`:""}<div class="line"><button class="btn pri" id="adgo">${first?"Set password":"Unlock"}</button></div></div>`;
+    bindLinks();
+    $("adgo").onclick=async()=>{const p=$("adp").value;if(first&&p!==$("adp2").value)return toast("The two passwords differ","bad");
+      const r=await (first?api().admin_protect(p):api().admin_unlock(p))||{};if(!r.ok)return toast(r.error||"That did not work","bad");ADM.unlocked=true;ADM.needsPassword=false;render(false)};
+    $("adp").onkeydown=e=>{if(e.key==="Enter"&&!first)$("adgo").click()};return}
+  if(!admPosts){api().admin_list().then(r=>{admPosts=r||{error:"No answer."};if(cur==="Admin")render(false)}).catch(e=>{admPosts={error:String(e)};if(cur==="Admin")render(false)})}
+  const d=draft,list=(admPosts&&admPosts.posts)||[];
+  $("page").innerHTML=head+links+`<div class="gh">New post</div><div class="frm">
+    <input type="text" id="adt" placeholder="Name, for example: Clear the Windows Update cache" maxlength="80" value="${esc(d.title)}">
+    <textarea id="add" rows="3" maxlength="600" placeholder="What it does, in plain words">${esc(d.desc)}</textarea>
+    <div class="line"><button class="btn" id="ads">${ic("file")}${d.script?esc(d.script.name):"Choose the script (.ps1 .cmd .reg)"}</button><button class="btn" id="adu">${ic("undo")}${d.undo?esc(d.undo.name):"Undo script (optional, makes it a tweak)"}</button></div>
+    ${d.script?`<pre class="pscode">${esc(d.script.text)}</pre>`:""}
+    <div class="line"><span>Who gets it:</span>${Object.entries(PLANL).map(([k,l])=>`<label><input type="checkbox" data-plan="${k}" ${d.plans.includes(k)?"checked":""}>${l}</label>`).join("")}<span class="sp"></span><button class="btn pri" id="adpub">${ic("up")}Publish</button></div></div>
+   <div class="gh">Posted <span>· ${list.length}</span></div>${!admPosts?skel():admPosts.error?emptyMsg(esc(admPosts.error)):!list.length?emptyMsg("Nothing posted yet."):`<div class="list">${list.map(p=>`<div class="row"><div class="tx"><div class="tt">${esc(p.title)} ${planTags(p.plans)}</div><div class="td">${esc(p.script.name)}${p.undo?" + "+esc(p.undo.name):""} · ${new Date(p.at*1000).toLocaleString()}</div></div><button class="btn sm" data-del="${esc(p.id)}">Delete</button></div>`).join("")}</div>`}`;
+  bindLinks();
+  $("adt").oninput=e=>d.title=e.target.value;$("add").oninput=e=>d.desc=e.target.value;
+  const pick=async k=>{const f=await api().admin_pick();if(!f)return;if(f.error)return toast(f.error,"bad");d[k]=f;render(false)};
+  $("ads").onclick=()=>pick("script");$("adu").onclick=()=>pick("undo");
+  document.querySelectorAll("[data-plan]").forEach(c=>c.onchange=()=>{d.plans=[...document.querySelectorAll("[data-plan]:checked")].map(x=>x.dataset.plan)});
+  $("adpub").onclick=async()=>{if(!d.title.trim()||!d.script)return toast("Give it a name and a script file","bad");if(!d.plans.length)return toast("Choose who gets it","bad");
+    if(!await ask("Publish to "+d.plans.map(p=>PLANL[p]).join(", ")+"?",`Everyone with ${d.plans.length>1?"these plans":"this plan"} sees "${d.title}" and can run its script as administrator. Test it on your own PC first.`,true,"Publish"))return;
+    const r=await api().admin_publish(d)||{};if(!r.ok)return toast(r.error||"Not published","bad");
+    toast("Published","ok");draft={title:"",desc:"",plans:d.plans,script:null,undo:null};admPosts=null;POSTS=null;render(false)};
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!await ask("Delete this post?","It disappears from everyone's From Ank1 page. What was already run stays as it is.",true,"Delete"))return;
+    const r=await api().admin_delete(b.dataset.del)||{};if(!r.ok)return toast(r.error||"Not deleted","bad");admPosts=null;POSTS=null;render(false)})}
+addEventListener("pywebviewready",()=>setTimeout(admCheck,900));
 
 /* ===================================================== owner page
    Shown only when the terminal launcher saved an owner pass (it does that only for the site owner's email) and
@@ -902,7 +1003,7 @@ function licBox(title,text,buttons,extra){let el=$("lic");if(!el){el=document.cr
   el.innerHTML=`<div class="lbox"><h2>${title}</h2>${text}${extra||""}<div class="lbtns">${buttons}</div></div>`;
   el.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>({signin:licSignin,retry:licRetry,pcs:()=>api().open_target(licSite+"/account/"),buy:()=>api().open_target(licSite+"/#buy"),beta:licFree})[b.dataset.l]())}
 function licHide(){const el=$("lic");if(el)el.remove();clearInterval(licTimer)}
-function licShow(s){LIC=s;if(!s||s.status==="ok"){licHide();if(s&&!OWN)ownerCheck();if(s&&s.offline&&!$("licoff"))$("ver").parentElement.insertAdjacentHTML("beforeend",'<span class="licoff" id="licoff" title="Checked online at least every 3 days">offline</span>');return}
+function licShow(s){LIC=s;if(!s||s.status==="ok"){licHide();if(s&&!PWS.ready)setTimeout(pwStart,300);if(s&&!OWN)ownerCheck();if(s&&s.offline&&!$("licoff"))$("ver").parentElement.insertAdjacentHTML("beforeend",'<span class="licoff" id="licoff" title="Checked online at least every 3 days">offline</span>');return}
   const msg=s.message?`<p class="lmsg">${esc(s.message)}</p>`:"";
   const who=s.email?`<p>Account: <b>${esc(s.email)}</b></p>`:"";
   if(s.status==="inuse")return licBox("Open on another PC",msg+who,`<button class="btn pri" data-l="retry">Try again</button><button class="btn" data-l="pcs">Manage my PC</button>`);
