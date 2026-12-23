@@ -493,9 +493,9 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
 .pact{text-align:right}.pkeep{font-size:11px;color:var(--dim)}
 /* ===================================================== macOS style: same colours, a calmer and more native layout.
    Everything here only restyles; delete this block to get the previous look back. */
-/* window: traffic lights on the left (the theme's own red, yellow and green) */
+/* window: traffic lights at the top right (the theme's own red, yellow and green) */
 .app .top{height:50px}
-.top .wc{order:-1;display:flex;align-items:center;gap:8px;height:100%;padding:0 0 0 14px}
+.top .wc{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px 0 2px}
 .top .wc button{width:12px;height:12px;padding:0;border:0;border-radius:50%;background:var(--bad);display:grid;place-items:center;transition:filter .1s}
 .top .wc button.x{order:-2;background:var(--bad)}
 .top .wc button:nth-child(1){order:-1;background:var(--warn)}
@@ -503,7 +503,7 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
 .top .wc button svg{width:7px;height:7px;opacity:0;stroke:rgba(0,0,0,.65);stroke-width:1.6;fill:none}
 .top .wc:hover button svg{opacity:1}
 .top .wc button:hover{filter:brightness(1.12)}.top .wc button:active{filter:brightness(.85)}
-.top .drag{width:206px;border-right:0;padding:0 12px 0 16px}
+.top .drag{width:254px;border-right:0;padding:0 12px 0 16px}
 .top .drag svg{width:18px;height:18px}.top .drag .nm{font-size:13px}
 .top .drag{gap:8px}.top .drag .nm{white-space:nowrap}.top .drag .ver{display:none}
 .page .tbl{border-radius:10px;overflow:hidden}.page .tbl .tr .n{display:none}.page .tbl .tr{grid-template-columns:minmax(150px,1fr) minmax(80px,240px) 64px}.page .tbl .cn{font-family:inherit;font-variant-numeric:tabular-nums}
@@ -543,7 +543,7 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--txt) 16%,transparent);border:3px solid transparent;background-clip:content-box;border-radius:8px}
 ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--txt) 30%,transparent)}
-@media (max-width:1180px){body.pwopen .top .drag{width:154px}}
+@media (max-width:1180px){body.pwopen .top .drag{width:202px}}
 @media (prefers-reduced-motion:reduce){.btn:active,.pwbtn:active,.sfoot .sb:active{transform:none}}
 </style>
 </head>

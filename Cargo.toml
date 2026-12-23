@@ -1,7 +1,7 @@
 # Ank1 Toolkit Beta: Windows tweaks. Native x64 Windows binary.
 [package]
 name = "ank1-toolkit-beta"
-version = "1.4.0"
+version = "1.4.1"
 edition = "2021"
 build = "build.rs"
 rust-version = "1.74"
