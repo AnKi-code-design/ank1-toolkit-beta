@@ -45,10 +45,16 @@ fn desktop() -> PathBuf {
     }
 }
 
-/// Where Pinwheel lives: "Pinwheel AI Code" on the desktop, the same place its own setup uses, so chats and the
-/// projects it writes are easy to find.
+/// Where Pinwheel lives. His own setup installs him in %LOCALAPPDATA%\Programs\Pinwheel AI: when he is there, that is
+/// the one to start (never a second copy, which would fight over his port). Otherwise the toolkit's own folder,
+/// "Pinwheel AI Code" on the desktop, so chats and the projects he writes are easy to find.
 fn dir() -> PathBuf {
-    desktop().join("Pinwheel AI Code")
+    let installed = PathBuf::from(std::env::var("LOCALAPPDATA").unwrap_or_default()).join(r"Programs\Pinwheel AI");
+    if installed.join("server.js").exists() {
+        installed
+    } else {
+        desktop().join("Pinwheel AI Code")
+    }
 }
 
 fn model_server() -> PathBuf {
