@@ -545,6 +545,40 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
 ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--txt) 30%,transparent)}
 @media (max-width:1180px){body.pwopen .top .drag{width:202px}}
 @media (prefers-reduced-motion:reduce){.btn:active,.pwbtn:active,.sfoot .sb:active{transform:none}}
+/* ===================================================== polish: placeholders, motion, hints, targets, corners */
+h1,h3,.gh{text-wrap:balance}.desc,.td,.mb p{text-wrap:pretty}
+/* skeletons keep the shape of the rows that are coming */
+.skl{pointer-events:none}.skr{display:flex;align-items:center;gap:14px;padding:12px 16px}.skr+.skr{border-top:1px solid var(--line)}
+.skr .tx{flex:1;display:grid;gap:7px}.skr .skel{height:10px;border:0;border-radius:5px;background-image:linear-gradient(90deg,color-mix(in srgb,var(--txt) 6%,transparent),color-mix(in srgb,var(--txt) 14%,transparent) 50%,color-mix(in srgb,var(--txt) 6%,transparent));background-color:transparent}.skr .sk-i{width:30px;height:30px;border-radius:8px;flex:none}.skr .sk-p{width:64px;flex:none}
+.st.wait{opacity:.7;animation:wait 1s ease-in-out infinite alternate}@keyframes wait{to{opacity:.3}}
+/* a saved list on screen while the fresh one is read: visible, but not clickable */
+.page.stale .list,.page.stale .tbl,.page.stale .tools button:not(#trf){pointer-events:none;opacity:.6}
+.page.stale h1::after{content:"Updating\2026";font-size:12px;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:auto}
+/* motion uses transitions, not keyframes: a second click turns it around from where it is */
+.sw{transition:background .16s!important}.sw::after{transition:transform .22s var(--e),background .16s!important}
+.toast{transition:opacity .2s,translate .25s var(--e)!important}
+#modal.show .mb{transition:opacity .16s,scale .2s var(--e)!important}
+@starting-style{.toast{opacity:0;translate:0 8px}#modal.show .mb{opacity:0;scale:.97}}
+.scroll{view-transition-name:page}::view-transition{pointer-events:none}::view-transition-old(root){display:none}::view-transition-new(root){animation:none}
+::view-transition-old(page){animation:vto .09s ease-in both}::view-transition-new(page){animation:vtn .17s var(--e) both}
+@keyframes vto{to{opacity:0}}@keyframes vtn{from{opacity:0;translate:0 5px}}
+/* shortcut hints and the Undo button in a toast */
+.btn kbd,.pwbtn kbd,.tundo kbd{font:10px var(--mono);opacity:.6;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+body.pwopen .pwbtn kbd{display:none}
+.toast{display:flex;align-items:center;gap:12px}.toast span{flex:1;text-wrap:balance}
+.tundo{position:relative;flex:none;border:1px solid var(--line2);border-radius:6px;background:transparent;color:var(--txt);font-family:inherit;font-size:12px;font-weight:600;padding:4px 8px;cursor:pointer}.tundo:hover{border-color:var(--acc)}
+/* bigger targets than what is drawn */
+.top .wc button,.pwbtn,.pwph button{position:relative}
+.top .wc button::after{content:"";position:absolute;inset:-9px -4px}
+.pwbtn::after,.tundo::after{content:"";position:absolute;inset:-7px -3px}.pwph button::after{content:"";position:absolute;inset:-5px -3px}
+/* screen edges (only matters on devices with rounded screens or a notch) */
+.act{padding-bottom:env(safe-area-inset-bottom)}#toasts{margin:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
+/* continuous ("squircle") corners, where the engine can draw them */
+@supports (corner-shape:squircle){
+ .btn,.pwbtn,.tundo,.search input,.fbox input,.seg,.seg button,.side .ni,.sfoot .sb,.aimg,.appico,.pico{corner-shape:squircle;border-radius:11px}
+ .page .list,.page .note,.page .tile,.spec,.toast{corner-shape:squircle;border-radius:17px}
+ .mb{corner-shape:squircle;border-radius:24px}}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after,.toast,#modal.show .mb{transition:none!important}.st.wait{animation:none}}
 </style>
 </head>
 <body>
@@ -561,7 +595,7 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
     <div class="drag2 pywebview-drag-region"></div>
     <button class="pwbtn upd" id="upbtn" onclick="doUpdate()" style="display:none"><svg class="i"><use href="#i-download"/></svg>Update</button>
     <button class="pwbtn" id="adbtn" onclick="go('Admin')" title="Post commands and tweaks" style="display:none"><svg class="i"><use href="#i-lock"/></svg>Admin</button>
-    <button class="pwbtn" id="pwbtn" onclick="pwSide()" title="Pinwheel AI (Ctrl+J)"><svg class="i"><use href="#i-pinwheel"/></svg>AI</button>
+    <button class="pwbtn" id="pwbtn" onclick="pwSide()" title="Pinwheel AI (Ctrl+J)"><svg class="i"><use href="#i-pinwheel"/></svg>AI <kbd>Ctrl J</kbd></button>
     <div class="adm" id="adm"><i></i><span></span></div>
     <div class="wc">
       <button onclick="api().minimize()" title="Minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
@@ -584,7 +618,7 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
       <div class="act" id="act"><div class="prog"></div>
         <div class="cnt"><b id="cnt">0</b> selected</div><div class="sp"></div>
         <button class="btn" id="bu" onclick="doUndo()"><svg class="i"><use href="#i-undo"/></svg>Undo</button>
-        <button class="btn pri" id="ba" onclick="doApply()"><svg class="i"><use href="#i-check"/></svg>Apply</button>
+        <button class="btn pri" id="ba" onclick="doApply()"><svg class="i"><use href="#i-check"/></svg>Apply <kbd>Ctrl ↵</kbd></button>
       </div>
       <div class="log" id="log"><div class="lh" onclick="$('log').classList.toggle('open')">
         <span>LOG</span><span class="last" id="last">ready</span><svg class="i" style="width:12px"><use href="#i-up"/></svg></div>
@@ -688,13 +722,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let S={tweaks:[],cats:[],info:{},gpus:{nvidia:[],amd:[]},admin:false}, sel=new Set(), cur="Overview", filt="all", q="", busy=false;
 
 /* ---------- feedback */
-function toast(m,k=""){const t=document.createElement("div");t.className="toast "+k;t.textContent=m;$("toasts").appendChild(t);
-  setTimeout(()=>t.remove(),3200)}
+function toast(m,k="",ms=3200){const t=document.createElement("div"),x=document.createElement("span");t.className="toast "+k;x.textContent=m;t.appendChild(x);$("toasts").appendChild(t);
+  setTimeout(()=>t.remove(),ms);return t}
 function log(m,k=""){const d=document.createElement("div");d.innerHTML=`<span class="t">${new Date().toTimeString().slice(0,8)}</span><span class="${k}">${esc(m)}</span>`;
   $("lb").appendChild(d);$("lb").scrollTop=1e9;$("last").textContent=m.trim()}
 window.ui={log};
 function ask(title,body,danger,ok,code){return new Promise(r=>{$("mb").className="mb"+(danger?" danger":"");
-  $("mb").innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${code?`<pre class="pscode">${esc(code)}</pre>`:""}<div class="mr"><button class="btn" id="mn">Cancel</button><button class="btn ${danger?"red":"pri"}" id="my">${esc(ok)}</button></div>`;
+  $("mb").innerHTML=`<h3>${esc(title)}</h3><p>${esc(body)}</p>${code?`<pre class="pscode">${esc(code)}</pre>`:""}<div class="mr"><button class="btn" id="mn">Cancel <kbd>Esc</kbd></button><button class="btn ${danger?"red":"pri"}" id="my">${esc(ok)}</button></div>`;
   $("modal").classList.add("show");const f=v=>{$("modal").classList.remove("show");r(v)};$("mn").onclick=()=>f(false);$("my").onclick=()=>f(true)})}
 
 /* ---------- helpers */
@@ -714,11 +748,17 @@ function buildNav(){const nav=$("nav");nav.querySelectorAll(".ni,.lbl").forEach(
 function place(){const a=[...document.querySelectorAll(".ni")].find(n=>n.dataset.c===cur);
   document.querySelectorAll(".ni").forEach(n=>n.classList.toggle("cur",n===a));
   $("ind").style.opacity=a?1:0;if(a){$("ind").style.transform=`translateY(${a.offsetTop}px)`;$("ind").style.setProperty("--nc",COL[cur])}}
-function go(c){pwMax(false);if(c!==cur){tfilt="";tseg="all"}cur=c;filt="all";setColor(c);place();render(false);$("scroll").scrollTop=0}
+function go(c){pwMax(false);const moved=c!==cur;if(moved){tfilt="";tseg="all"}cur=c;filt="all";setColor(c);place();
+  const draw=()=>{render(false);$("scroll").scrollTop=0};moved?turn(draw):draw()}
+/* the soft page change. The page is drawn even if the engine never gets to the effect (window hidden or busy), and a
+   second click simply starts over */
+function turn(draw){if(!document.startViewTransition||calm())return draw();let done=false;const once=()=>{if(!done){done=true;draw()}};
+  const t=document.startViewTransition(once);t.ready.catch(()=>{});t.finished.catch(()=>{});setTimeout(once,120)}
 
 /* ---------- views */
 function render(anim){const p=$("page");q?renderSearch():cur==="Owner"&&OWN?renderOwner():cur==="Admin"&&ADM?renderAdmin():cur==="From Ank1"?renderPosts():cur==="Pinwheel AI"?renderPinwheel():cur==="Selected"?renderSelected():cur==="Overview"?renderOverview():cur==="System"?renderSystem():TOOLS.includes(cur)?renderTool():renderCat();
   $("act").style.display=(!q&&(TOOLS.includes(cur)||cur==="Pinwheel AI"||cur==="Owner"||cur==="Admin"||cur==="From Ank1"||(cur==="System"&&sysTab==="run")))?"none":"";
+  p.classList.toggle("stale",!q&&Object.keys(TOOLPAGE).some(k=>STALE[k]&&TOOLPAGE[k]===cur&&(k!=="drivers"||drvTab!=="install")));
   if(anim){p.classList.remove("in");void p.offsetWidth;p.classList.add("in")}upd()}
 
 /* ---------- system page */
@@ -835,7 +875,7 @@ const TINFO={"Startup":"Everything that starts with Windows: Run keys, Startup f
 let TS={startup:null,apps:null,ghosts:null}, tfilt="", tseg="all", appTab="desktop", appSort="name", gsel=new Set(), LOADING={};
 const fsz=b=>b==null?"":b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":b<1073741824?(b/1048576).toFixed(1)+" MB":(b/1073741824).toFixed(2)+" GB";
 const matchF=s=>!tfilt.trim()||tfilt.toLowerCase().split(/\s+/).filter(Boolean).every(w=>s.toLowerCase().includes(w));
-const skel=()=>`<div class="skel" style="height:64px;margin-bottom:10px"></div>`.repeat(5);
+const skel=()=>`<div class="list skl" aria-busy="true" aria-label="Loading">`+[34,26,41,23,31,28].map(w=>`<div class="skr"><i class="skel sk-i"></i><div class="tx"><i class="skel" style="width:${w}%"></i><i class="skel" style="width:${w+28}%"></i></div><i class="skel sk-p"></i></div>`).join("")+`</div>`;
 const emptyMsg=(m="Nothing matches.")=>`<div class="empty">${m}</div>`;
 function th(c){return `<div class="crumb">tools / ${c.toLowerCase()}</div><h1><span class="hi">${ic(ICON[c])}</span>${c}</h1><div class="desc">${TINFO[c]}</div>`+
   (S.admin||window.__ank1_demo?"":`<div class="note">${ic("info")}<div>Read-only: run the toolkit as administrator to make changes.</div></div>`)}
@@ -844,7 +884,10 @@ const segHTML=(id,opts,val)=>`<div class="seg" id="${id}">${opts.map(([k,l])=>`<
 function bindBar(key,onSeg){const f=$("tf");if(f)f.oninput=()=>{tfilt=f.value;const p=f.selectionStart;render(false);const n=$("tf");n.focus();n.setSelectionRange(p,p)};
   const r=$("trf");if(r)r.onclick=()=>{TS[key]=null;render(false)};
   if(onSeg)document.querySelectorAll(".seg[id] button").forEach(b=>b.onclick=()=>{onSeg(b.parentElement.id,b.dataset.k);render(false)})}
-async function loadTool(k){if(LOADING[k])return;LOADING[k]=1;try{TS[k]=await api()[k]()}catch(e){TS[k]={error:String(e)}}LOADING[k]=0;if(TOOLS.includes(cur)&&!q)render(false)}
+/* the list from last time is shown at once, then replaced by a fresh reading (stale-while-revalidate) */
+async function loadTool(k){const page=()=>!q&&(TOOLPAGE[k]?cur===TOOLPAGE[k]:TOOLS.includes(cur));
+  if(TOOLPAGE[k]&&!TS[k]){const c=swrRead(k);if(c){TS[k]=c;STALE[k]=1;if(page())render(false)}}
+  if(LOADING[k])return;LOADING[k]=1;try{TS[k]=await api()[k]()}catch(e){TS[k]={error:String(e)}}LOADING[k]=0;STALE[k]=0;if(TOOLPAGE[k])swrSave(k,TS[k]);if(page())render(false)}
 function bindOpen(){document.querySelectorAll("[data-open]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b.dataset.open)api().open_path(b.dataset.open,true)})}
 function renderTool(){({"Pinwheel AI":renderPinwheel})[cur]()}
 /* ---- Pinwheel AI: a personal AI assistant the toolkit sets up and starts (pinwheel.rs). In every plan.
@@ -942,12 +985,36 @@ new ResizeObserver(()=>{if(PWS.open&&PWS.ready)pwPlace()}).observe($("pwview"));
 addEventListener("resize",()=>{if(PWS.open&&PWS.ready)pwPlace()});
 addEventListener("pywebviewready",()=>{if(localStorage.getItem("pwai"))setTimeout(()=>pwSide(true),600)}); // closed unless it was left open
 
+/* ---- polish: page change, saved lists, pre-loading, undo and shortcuts. In every plan. */
+const STALE={}, TOOLPAGE={startup:"Startup",apps:"Uninstaller",ghosts:"Device Cleanup",drivers:"Drivers"};
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function swrRead(k){try{return JSON.parse(localStorage.getItem("swr:"+k))}catch(e){return null}}
+function swrSave(k,v){try{if(v&&!v.error)localStorage.setItem("swr:"+k,JSON.stringify(v))}catch(e){}}
+/* switches move the moment Apply or Undo is pressed; the text says "-ing" until Windows has answered */
+function paintRows(ids,on){ids.forEach(id=>{const r=document.querySelector(`.row[data-id="${id}"]`),t=S.tweaks.find(x=>x.id===id);if(!r||!t||t.action)return;
+  r.classList.remove("sel");r.classList.toggle("ap",on);const st=r.querySelector(".st");st.className="st wait";st.textContent=on?"Applying…":"Undoing…"})}
+let LASTUNDO=null;
+function undoToast(m,fn,k="ok"){const t=toast(m,k,8000),b=document.createElement("button");b.className="tundo";b.innerHTML="Undo <kbd>Ctrl Z</kbd>";
+  if(LASTUNDO){const old=LASTUNDO.el.querySelector(".tundo");if(old)old.remove()}
+  const me={el:t,until:Date.now()+8000,run:()=>{LASTUNDO=null;t.remove();fn()}};b.onclick=me.run;t.appendChild(b);LASTUNDO=me}
+function selBack(prev){sel=new Set(prev);if(cur==="Selected")go("Selected");else render(false);upd()}
+document.addEventListener("keydown",e=>{const typing=/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName),open=$("modal").classList.contains("show");
+  if(e.key==="Escape"&&open&&$("mn")){e.stopImmediatePropagation();$("mn").click();return}
+  if(open||!e.ctrlKey||e.shiftKey||e.altKey)return;
+  if(e.key==="Enter"&&$("act").style.display!=="none"&&!$("ba").disabled){e.preventDefault();doApply()}
+  else if(e.key.toLowerCase()==="z"&&!typing&&LASTUNDO&&Date.now()<LASTUNDO.until){e.preventDefault();LASTUNDO.run()}});
+/* resting on a sidebar entry reads that page's data, so it is there when you click */
+let hoverT=0;
+document.addEventListener("pointerover",e=>{const n=e.target.closest&&e.target.closest(".ni");clearTimeout(hoverT);if(!n)return;
+  hoverT=setTimeout(()=>{const c=n.dataset.c,k=Object.keys(TOOLPAGE).find(k=>TOOLPAGE[k]===c&&k!=="drivers");
+    if(k&&!TS[k])loadTool(k);else if(c==="System"&&!SYS)loadSys(false)},120)});
+
 async function preloadAll(){await loadSys(false)}
 
 async function copySpecs(){if(!SYS||SYS.error)return;await api().copy_text(sysText(SYS));toast("Specs copied to clipboard","ok")}
 
 function rowHTML(t,i){const na=t.vendor&&vendorMissing(t.cat);
-  const st=t.action?["","one-time"]:na?["","n/a"]:t.status===true?["y",ic("check")+"Applied"]:t.status===false?["","Not applied"]:["",S.stale?"Checking…":"Unknown"];
+  const st=t.action?["","one-time"]:na?["","n/a"]:t.status===true?["y",ic("check")+"Applied"]:t.status===false?["","Not applied"]:[S.stale?"wait":"",S.stale?"Checking…":"Unknown"];
   const tags=(t.reboot?'<span class="tag">reboot</span>':"")+(t.signout?'<span class="tag">sign out</span>':"");
   const ap=!na&&real(t)&&t.status===true;       // applied: switch sits on, green
   return `<div class="row${ap?" ap":""}${sel.has(t.id)?" sel":""}${na?" na":""}" data-id="${t.id}" style="--i:${i}"
@@ -1164,12 +1231,12 @@ function renderSelected(){const items=S.tweaks.filter(t=>sel.has(t.id)),cats=[..
    <div class="desc">${items.length?"Review the list, click a row to drop it, then press <b>Apply</b> at the bottom.":"Nothing is selected. Use Select recommended, or pick tweaks in any category."}</div>`+
    cats.map(c=>{const it=items.filter(t=>t.cat===c);return `<div class="grp"><div class="gh">${esc(c)} <span>· ${it.length}</span></div><div class="list">${it.map(t=>rowHTML(t,i++)).join("")}</div></div>`}).join("");
   bindRows()}
-function clearSel(){const n=sel.size;sel.clear();
+function clearSel(){const prev=[...sel],n=prev.length;sel.clear();
   if(cur==="Selected")go("Overview");else render(false);
-  toast(n?`Selection cleared (${n} tweak${n===1?"":"s"})`:"Nothing was selected",n?"ok":"warn")}
-function pickRec(){sel.clear();S.tweaks.forEach(t=>{if(t.rec&&t.risk==="safe"&&t.status!==true&&!(t.vendor&&vendorMissing(t.cat)))sel.add(t.id)});
+  n?undoToast(`Selection cleared (${n} tweak${n===1?"":"s"})`,()=>selBack(prev)):toast("Nothing was selected","warn")}
+function pickRec(){const prev=[...sel];sel.clear();S.tweaks.forEach(t=>{if(t.rec&&t.risk==="safe"&&t.status!==true&&!(t.vendor&&vendorMissing(t.cat)))sel.add(t.id)});
   if(!sel.size){render(false);return toast("All recommended tweaks are already applied","ok")}
-  q="";const qi=$("q");if(qi)qi.value="";go("Selected");toast(`${sel.size} recommended tweaks selected. Press Apply to apply them.`,"ok")}
+  q="";const qi=$("q");if(qi)qi.value="";go("Selected");undoToast(`${sel.size} recommended tweaks selected. Press Apply to apply them.`,()=>selBack(prev))}
 async function refresh(){S.tweaks=await api().refresh();buildNav();render(false)}
 async function rescan(){setBusy(true);await refresh();setBusy(false);toast("Rescanned","ok")}
 
@@ -1177,16 +1244,22 @@ async function rescan(){setBusy(true);await refresh();setBusy(false);toast("Resc
 async function doRestore(){if(!S.admin)return toast("Run as administrator first","bad");if(busy)return;setBusy(true);
   $("log").classList.add("open");log("Creating restore point (takes 10-60 seconds)...");toast("Creating restore point...");
   const r=await api().restore_point();log(r.msg,r.ok?"ok":"err");toast(r.ok?"Restore point created":"Restore point failed: see the log",r.ok?"ok":"bad");setBusy(false)}
-async function doApply(){if(!S.admin)return toast("Run as administrator first","bad");
+async function doApply(){if(!S.admin)return toast("Run as administrator first","bad");if(busy)return;
   const ts=toApply(),d=ts.filter(t=>t.risk==="danger");if(!ts.length)return;
   if(d.length&&!await ask("These lower your PC's protection","• "+d.map(t=>t.name).join("\n• ")+"\n\nYou can turn them back on with Undo.",true,"Apply anyway"))return;
   if(ts.some(t=>t.id==="c_logs")&&!await ask("Clear all event logs?","This is permanent and removes troubleshooting history.",false,"Clear logs"))return;
-  $("log").classList.add("open");setBusy(true);const ids=ts.map(t=>t.id),r=await api().apply(ids);S.tweaks=r.tweaks;ids.forEach(i=>sel.delete(i));buildNav();render(false);setBusy(false);
-  toast(r.fail?`${r.ok} applied, ${r.fail} failed. See the log.`:r.reboot?`${r.ok} applied. Restart to finish.`:r.signout?`${r.ok} applied. Sign out to finish.`:`${r.ok} applied`,r.fail?"warn":"ok")}
+  const ids=ts.map(t=>t.id);$("log").classList.add("open");setBusy(true);paintRows(ids,true);
+  let r;try{r=await api().apply(ids)}catch(e){render(false);setBusy(false);return toast("Apply failed: "+e,"bad")}
+  S.tweaks=r.tweaks;ids.forEach(i=>sel.delete(i));buildNav();render(false);setBusy(false);
+  const m=r.fail?`${r.ok} applied, ${r.fail} failed. See the log.`:r.reboot?`${r.ok} applied. Restart to finish.`:r.signout?`${r.ok} applied. Sign out to finish.`:`${r.ok} applied`,k=r.fail?"warn":"ok";
+  const done=ids.filter(i=>isAp(S.tweaks.find(t=>t.id===i)));done.length?undoToast(m,()=>runUndo(done),k):toast(m,k)}
+async function runUndo(ids){if(busy)return toast("Wait for the current job to finish","warn");
+  $("log").classList.add("open");setBusy(true);paintRows(ids,false);
+  let r;try{r=await api().undo(ids)}catch(e){render(false);setBusy(false);return toast("Undo failed: "+e,"bad")}
+  S.tweaks=r.tweaks;ids.forEach(i=>sel.delete(i));buildNav();render(false);setBusy(false);return r}
 async function doUndo(){if(!S.admin)return toast("Run as administrator first","bad");
   const ids=toUndo().map(t=>t.id);if(!ids.length)return toast("Select an applied tweak (green switch) to undo it","warn");
-  $("log").classList.add("open");setBusy(true);const r=await api().undo(ids);S.tweaks=r.tweaks;ids.forEach(i=>sel.delete(i));buildNav();render(false);setBusy(false);
-  toast(`${r.n} restored`,"ok")}
+  const r=await runUndo(ids);if(r&&r.n!==undefined)undoToast(`${r.n} restored`,()=>{sel=new Set(ids);doApply()})}
 
 /* ---------- search */
 $("q").addEventListener("input",e=>{q=e.target.value.trim();if(q){document.querySelectorAll(".ni").forEach(n=>n.classList.remove("cur"));$("ind").style.opacity=0}else place();render(false)});
