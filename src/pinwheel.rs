@@ -232,7 +232,7 @@ pub fn panel() -> Value {
     match win::exec("powershell.exe", &check).0 {
         3 => {}
         0 => {
-            if let Err(e) = std::process::Command::new(NODE).arg(d.join("server.js")).arg("--no-browser").current_dir(&d).creation_flags(NO_WINDOW).spawn() {
+            if let Err(e) = start_server(&d) {
                 return json!({ "ok": false, "error": format!("Pinwheel AI did not start: {e}") });
             }
             wait_for(PORT, 20);
@@ -263,6 +263,24 @@ fn wait_for(port: u16, seconds: u32) {
     }
 }
 
+/// Starts the assistant as the signed-in user, never as administrator. The toolkit itself runs elevated and a direct
+/// child would inherit that, so Explorer runs a small script that starts Node with no window.
+fn start_server(d: &Path) -> Result<(), String> {
+    let data = win::local_data();
+    std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
+    let script = format!("{data}\\start-pinwheel.vbs");
+    // a Windows path cannot hold a quote, so it goes into the VBScript strings as it is
+    let text = format!(
+        "CreateObject(\"WScript.Shell\").Run \"\"\"{NODE}\"\" \"\"{}\"\" --no-browser\", 0, False\r\n",
+        d.join("server.js").display()
+    );
+    // UTF-16 with a byte order mark: a user name outside the ANSI code page still works
+    let bytes: Vec<u8> = std::iter::once(0xFEFF).chain(text.encode_utf16()).flat_map(u16::to_le_bytes).collect();
+    std::fs::write(&script, bytes).map_err(|e| e.to_string())?;
+    shell_open(&script);
+    Ok(())
+}
+
 /// Opens a local page or a file as the signed-in user (not as administrator), through Explorer.
 pub fn shell_open(target: &str) {
     let explorer = format!(r"{}\explorer.exe", std::env::var("WINDIR").unwrap_or_else(|_| r"C:\Windows".into()));
@@ -276,7 +294,11 @@ pub fn key_page() -> Value {
         return json!({ "ok": false, "error": "Set up Pinwheel AI first." });
     }
     if !listening(MODEL_PORT) {
-        if let Err(e) = std::process::Command::new(&exe).creation_flags(NO_WINDOW).spawn() {
+        // as the normal user, like the panel does
+        let script = dir().join("Start model server.vbs");
+        if script.exists() {
+            shell_open(&script.to_string_lossy());
+        } else if let Err(e) = std::process::Command::new(&exe).creation_flags(NO_WINDOW).spawn() {
             return json!({ "ok": false, "error": format!("The model server did not start: {e}") });
         }
         for _ in 0..60 {
@@ -293,8 +315,8 @@ pub fn key_page() -> Value {
     json!({ "ok": true })
 }
 
-/// Opens Pinwheel AI the way its desktop shortcut does: the start script asks for admin rights for the assistant
-/// only, and the window opens in Chrome or Edge as the normal user.
+/// Opens Pinwheel AI the way its desktop shortcut does: the start script runs it as the normal user and opens its
+/// window. It asks for admin rights only for a single command that needs them.
 pub fn open() -> Value {
     if crate::account::email().is_none() {
         return json!({ "ok": false, "error": "Sign in first, in the Pinwheel panel on the right." });
