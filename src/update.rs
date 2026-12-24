@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 /// The edition this build is; the edition generator changes it for the Toolkit and the Beta.
 const EDITION: &str = "beta";
 
-fn sha(p: &Path) -> Option<String> {
+pub(crate) fn sha(p: &Path) -> Option<String> {
     Some(Sha256::digest(std::fs::read(p).ok()?).iter().map(|b| format!("{b:02x}")).collect())
 }
 
@@ -47,7 +47,7 @@ pub fn check() -> Value {
     }
 }
 
-fn download(url: &str, to: &Path) -> Result<(), String> {
+pub(crate) fn download(url: &str, to: &Path) -> Result<(), String> {
     let host = url.strip_prefix("https://").and_then(|r| r.split('/').next()).unwrap_or("");
     if !(host == "github.com" || host.ends_with(".githubusercontent.com")) {
         return Err("The download link is not from GitHub.".into());

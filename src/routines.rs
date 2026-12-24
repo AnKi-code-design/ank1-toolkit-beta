@@ -128,6 +128,9 @@ pub fn undo(op: &Value, rec: &[Value]) {
                 .find(|p| !p.is_empty())
                 .unwrap_or_else(|| "381b4222-f694-41f0-9685-ff5bb260df2e".into());
             win::run(&format!("powercfg /setactive {prev}"));
+            if prev != QUAKED_GUID {
+                win::run(&format!("powercfg /delete {QUAKED_GUID}"));
+            }
         }
         "memcomp" => {
             if rec.iter().any(|r| r.s("k") == "memcomp" && !(r.g("old").is_boolean() && r.g("old").as_bool() == Some(false))) {
@@ -176,7 +179,7 @@ pub fn check(op: &Value) -> Option<bool> {
         "appx" => Some(!appx_names(false).contains(&op.s("pkg").to_lowercase())),
         "ultimate" => {
             let (_, o) = win::run("powercfg /getactivescheme");
-            Some(["Ultimate", "High performance", "Höchstleistung", "Hohe Leistung"].iter().any(|n| o.contains(n)))
+            Some(o.contains(QUAKED_GUID))
         }
         "msi" => {
             let inst = display_instances();
@@ -266,13 +269,40 @@ fn ultimate_apply(rec: &mut Vec<Value>) {
     let (_, before) = win::run("powercfg /getactivescheme");
     let prev = before.split_once(':').map(|(_, r)| r.trim().split(' ').next().unwrap_or("").to_string()).unwrap_or_default();
     rec.push(json!({ "k": "plan", "prev": prev }));
-    let (code, o) = win::run("powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61");
-    let guid = if code == 0 {
-        o.split_once(':').map(|(_, r)| r.trim().split(' ').next().unwrap_or("").to_string()).unwrap_or_default()
-    } else {
-        String::new()
-    };
-    win::run(&format!("powercfg /setactive {}", if guid.is_empty() { "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" } else { &guid }));
+    match quaked_import() {
+        Ok(()) => {
+            win::run(&format!("powercfg /setactive {QUAKED_GUID}"));
+        }
+        Err(e) => note(rec, &e),
+    }
+}
+
+// "Quaked Ultimate Performance" by QuakedK (https://github.com/QuakedK/Oneclick, GPL-3.0).
+// Fetched from the author's repo when applied, not shipped inside the app. Pinned to one commit and hash.
+const QUAKED_ZIP: &str = "https://github.com/QuakedK/Oneclick/raw/4a447a4f510898801027a8f1095ca6d9635e99eb/Downloads/V8.0/PowerPlans.zip";
+const QUAKED_SHA: &str = "6bb495c29b71fae00716bbc31f4abce1a379d889d23bc61a61bc59138e60f2e9";
+const QUAKED_GUID: &str = "a4c1b7e2-9d3f-4b6a-8c51-7e2f0d9a1b64";
+
+fn quaked_import() -> Result<(), String> {
+    let dir = std::env::temp_dir().join(format!("ank1-quaked-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).map_err(|e| format!("Could not make a temp folder: {e}"))?;
+    let done = (|| {
+        let zip = dir.join("PowerPlans.zip");
+        crate::update::download(QUAKED_ZIP, &zip)?;
+        if crate::update::sha(&zip).as_deref() != Some(QUAKED_SHA) {
+            return Err("The downloaded power plan did not match the expected file.".to_string());
+        }
+        let tar = format!(r"{}\System32\tar.exe", std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into()));
+        win::exec(&tar, &format!(r#"-xf "{}" -C "{}""#, zip.display(), dir.display()));
+        let pow = dir.join("PowerPlans").join("Quaked Ultimate Performance.pow");
+        // Delete first so applying twice does not fail on the fixed id.
+        win::run(&format!("powercfg /delete {QUAKED_GUID}"));
+        let (code, o) = win::run(&format!(r#"powercfg /import "{}" {QUAKED_GUID}"#, pow.display()));
+        if code == 0 { Ok(()) } else { Err(format!("Could not import the power plan: {o}")) }
+    })();
+    let _ = std::fs::remove_dir_all(&dir);
+    done
 }
 
 // ------------------------------------------------------------------ DirectX per-user flags

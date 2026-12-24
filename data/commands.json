@@ -503,9 +503,9 @@
   "id": "c67",
   "cat": "Power",
   "kind": "cmd",
-  "name": "Add Ultimate Performance plan",
-  "cmd": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
-  "desc": "Adds the hidden Ultimate Performance plan to Power options.",
+  "name": "Add Quaked Ultimate Performance plan",
+  "cmd": "powershell -NoProfile -Command \"$d=Join-Path $env:TEMP ([guid]::NewGuid()); New-Item -ItemType Directory $d | Out-Null; $z=Join-Path $d 'p.zip'; Invoke-WebRequest -UseBasicParsing 'https://github.com/QuakedK/Oneclick/raw/4a447a4f510898801027a8f1095ca6d9635e99eb/Downloads/V8.0/PowerPlans.zip' -OutFile $z; if((Get-FileHash $z).Hash -ne '6BB495C29B71FAE00716BBC31F4ABCE1A379D889D23BC61A61BC59138E60F2E9'){throw 'Hash mismatch'}; Expand-Archive $z $d; powercfg /import (Join-Path $d 'PowerPlans\\Quaked Ultimate Performance.pow'); Remove-Item $d -Recurse -Force\"",
+  "desc": "Adds the plan by QuakedK (github.com/QuakedK) to Power options.",
   "admin": true,
   "confirm": false
  },
