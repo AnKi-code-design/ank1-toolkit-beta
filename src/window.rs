@@ -201,6 +201,8 @@ pub fn run(mini: bool, args: &[String]) {
     }
 
     let mut maxed = false;
+    let fade_proxy = proxy.clone();
+    let (mut closing, mut minimised) = (false, false);
     let mut side: Option<wry::WebView> = None; // Pinwheel AI's side panel, made the first time it is opened
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
@@ -232,13 +234,41 @@ pub fn run(mini: bool, args: &[String]) {
                 }
             }
             Event::UserEvent(UserEvent::Win(c)) => match c.as_str() {
+                // opening, closing and minimising fade like on macOS; the page scales at the same time (data-win in the pages)
                 "show" => {
                     if !window.is_visible() {
+                        let soft = motion();
+                        if soft {
+                            alpha(&window, Some(0));
+                            let _ = webview.evaluate_script(&win_state("open"));
+                        }
                         window.set_visible(true);
                         window.set_focus();
+                        if soft {
+                            fade(&fade_proxy, 0, 255, 200, "solid");
+                        }
                     }
                 }
-                "min" => window.set_minimized(true),
+                c if c.starts_with("alpha:") => alpha(&window, c[6..].parse().ok()),
+                "solid" => alpha(&window, None),
+                "min" if motion() => {
+                    let _ = webview.evaluate_script(&win_state("min"));
+                    fade(&fade_proxy, 255, 0, 220, "min-now");
+                }
+                "min" | "min-now" => {
+                    window.set_minimized(true);
+                    minimised = true;
+                    let _ = webview.evaluate_script(&win_state(""));
+                    // never leave it see-through: coming back must always show the window
+                    alpha(&window, None);
+                }
+                "close" if motion() => {
+                    if !closing {
+                        closing = true;
+                        let _ = webview.evaluate_script(&win_state("close"));
+                        fade(&fade_proxy, 255, 0, 170, "close-now");
+                    }
+                }
                 "max" => {
                     maxed = !maxed;
                     window.set_maximized(maxed);
@@ -246,7 +276,7 @@ pub fn run(mini: bool, args: &[String]) {
                 "drag" => {
                     let _ = window.drag_window();
                 }
-                "close" => {
+                "close" | "close-now" => {
                     window.set_visible(false); // hide first: tearing WebView2 down in a visible window flashes white
                     #[cfg(feature = "license")]
                     if !crate::setup::active() {
@@ -268,13 +298,15 @@ pub fn run(mini: bool, args: &[String]) {
                 }
                 _ => {}
             },
+            // Alt+F4 or the taskbar: the same way out as the red button
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
-                window.set_visible(false);
-                #[cfg(feature = "license")]
-                if !crate::setup::active() {
-                    crate::license::release();
+                let _ = fade_proxy.send_event(UserEvent::Win("close".into()));
+            }
+            Event::WindowEvent { event: WindowEvent::Focused(true), .. } if minimised => {
+                minimised = false;
+                if motion() {
+                    let _ = webview.evaluate_script(&win_state("open"));
                 }
-                *control_flow = ControlFlow::Exit;
             }
             _ => {}
         }
@@ -359,6 +391,63 @@ fn exe_icon(size: Option<u32>) -> Option<tao::window::Icon> {
 /// Big Windows scaling (125-200 %, "make everything bigger") or a small laptop screen leaves fewer logical pixels
 /// than the window wants: 1366x768 at 125 % is only 1093x614. The fixed minimum of 1020x660 then pushed the bottom of
 /// the app under the taskbar with no way to shrink it. The minimum and starting size now never exceed the screen.
+/// Whether windows may move: not while taking pictures, and not when Windows' own animations are switched off.
+fn motion() -> bool {
+    use windows::Win32::Foundation::BOOL;
+    use windows::Win32::UI::WindowsAndMessaging::{SystemParametersInfoW, SPI_GETCLIENTAREAANIMATION, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS};
+    #[cfg(feature = "shots")]
+    if crate::shots::active() {
+        return false;
+    }
+    let mut on = BOOL(1);
+    let ok = unsafe { SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut on as *mut _ as *mut _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)) }.is_ok();
+    !ok || on.as_bool()
+}
+
+/// Tells the page what its window is doing; "" ends it.
+fn win_state(what: &str) -> String {
+    format!("document.documentElement.dataset.win={}", jstr(what))
+}
+
+/// How see-through the whole window is; None makes it an ordinary solid window again.
+fn alpha(window: &tao::window::Window, a: Option<u8>) {
+    use tao::platform::windows::WindowExtWindows;
+    use windows::Win32::Foundation::{COLORREF, HWND};
+    use windows::Win32::UI::WindowsAndMessaging::*;
+    let h = HWND(window.hwnd() as _);
+    unsafe {
+        let ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
+        if ex & WS_EX_LAYERED.0 as isize == 0 {
+            if a.is_none() {
+                return;
+            }
+            SetWindowLongPtrW(h, GWL_EXSTYLE, ex | WS_EX_LAYERED.0 as isize);
+        }
+        let _ = SetLayeredWindowAttributes(h, COLORREF(0), a.unwrap_or(255), LWA_ALPHA);
+        if a.is_none() {
+            SetWindowLongPtrW(h, GWL_EXSTYLE, ex & !(WS_EX_LAYERED.0 as isize));
+        }
+    }
+}
+
+/// Fades the window from one alpha to another, then sends `then`.
+fn fade(proxy: &tao::event_loop::EventLoopProxy<UserEvent>, from: u8, to: u8, ms: u64, then: &'static str) {
+    let p = proxy.clone();
+    std::thread::spawn(move || {
+        let t0 = std::time::Instant::now();
+        loop {
+            let x = (t0.elapsed().as_secs_f32() * 1000.0 / ms as f32).min(1.0);
+            let e = x * x * (3.0 - 2.0 * x);
+            let _ = p.send_event(UserEvent::Win(format!("alpha:{}", (from as f32 + (to as f32 - from as f32) * e) as u8)));
+            if x >= 1.0 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(8));
+        }
+        let _ = p.send_event(UserEvent::Win(then.into()));
+    });
+}
+
 /// WebView2 is missing or broken: say so, instead of a program that seems to do nothing.
 fn no_window(why: &str) {
     use windows::core::HSTRING;

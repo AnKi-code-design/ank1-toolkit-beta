@@ -494,9 +494,8 @@ body{background:var(--bg)}
 /* ---------- Pinwheel AI side panel: #pwview is covered by the panel's own web view */
 .pwbtn{display:flex;align-items:center;gap:6px;height:28px;margin-right:14px;padding:0 11px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--mut);font:12px inherit;font-family:inherit;cursor:pointer}
 .pwbtn:hover,body.pwopen .pwbtn{color:var(--txt);border-color:var(--acc)}
-.pwp{display:none;width:var(--pww);flex:none;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--side)}
+.pwp{flex:none;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--side)}
 body{--pww:clamp(340px,29vw,400px)}
-body.pwopen .pwp{display:flex}
 .pwgrip{display:none;width:7px;flex:none;cursor:col-resize;background:var(--side);border-left:1px solid var(--line);touch-action:none}
 .pwgrip:hover,body.pwdrag .pwgrip{background:var(--acc)}body.pwdrag{cursor:col-resize;-webkit-user-select:none;user-select:none}
 body.pwopen .pwgrip{display:block}
@@ -574,13 +573,34 @@ h1,h3,.gh{text-wrap:balance}.desc,.td,.mb p{text-wrap:pretty}
 .page.stale .list,.page.stale .tbl,.page.stale .tools button:not(#trf){pointer-events:none;opacity:.6}
 .page.stale h1::after{content:"Updating\2026";font-size:12px;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:auto}
 /* motion uses transitions, not keyframes: a second click turns it around from where it is */
-.sw{transition:background .16s!important}.sw::after{transition:transform .22s var(--e),background .16s!important}
-.toast{transition:opacity .2s,translate .25s var(--e)!important}
-#modal.show .mb{transition:opacity .16s,scale .2s var(--e)!important}
-@starting-style{.toast{opacity:0;translate:0 8px}#modal.show .mb{opacity:0;scale:.97}}
+.sw{transition:background .22s!important}.sw::after{transition:transform .36s var(--spring),background .22s!important}
 .scroll{view-transition-name:page}::view-transition{pointer-events:none}::view-transition-old(root){display:none}::view-transition-new(root){animation:none}
-::view-transition-old(page){animation:vto .09s ease-in both}::view-transition-new(page){animation:vtn .17s var(--e) both}
-@keyframes vto{to{opacity:0}}@keyframes vtn{from{opacity:0;translate:0 5px}}
+::view-transition-old(page){animation:vto .12s ease-in both}::view-transition-new(page){animation:vtn .34s var(--glide) both}
+@keyframes vto{to{opacity:0}}@keyframes vtn{from{opacity:0;translate:0 8px}}
+:root{--spring:linear(0,.041,.139,.263,.395,.521,.633,.73,.809,.871,.919,.954,.979,.996,1.006,1.012,1.015,1.015,1.014,1.013,1.011,1.009,1.007,1.005,1.004,1.003,1);--glide:linear(0,.043,.14,.257,.376,.486,.583,.666,.736,.792,.838,.874,.903,.925,.943,.956,.967,.975,.981,.986,.989,.992,.994,.995,.997,.997,1)}
+/* ---- opening and closing like macOS: things grow from where they belong with a soft spring, and leave faster than they
+   came. display waits for the end of the closing (allow-discrete), so nothing just vanishes */
+#modal{opacity:0;pointer-events:none;transition:opacity .2s ease,display .2s allow-discrete!important}
+#modal .mb{scale:.95;transition:scale .2s cubic-bezier(.4,0,1,1)!important}
+#modal.show{opacity:1;pointer-events:auto;transition:opacity .22s ease,display .22s allow-discrete!important}
+#modal.show .mb{scale:1;transition:scale .44s var(--spring)!important}
+@starting-style{#modal.show{opacity:0}#modal.show .mb{scale:.88}}
+/* notifications come in from the right edge and go back there */
+.toast{transition:translate .46s var(--spring),opacity .2s,margin .34s var(--glide)!important}
+.toast.out{translate:calc(100% + 24px) 0;opacity:0;pointer-events:none;transition:translate .26s cubic-bezier(.4,0,1,1),opacity .26s ease-in,margin .34s var(--glide) .1s!important}
+@starting-style{.toast{translate:calc(100% + 24px) 0;opacity:0}}
+/* the AI panel slides in at the side, the page makes room for it */
+.pwp{display:flex;width:0;overflow:hidden;visibility:hidden;transition:width .4s var(--glide),visibility 0s .4s!important}
+.pwp>*{min-width:calc(var(--pww) - 1px)}
+body.pwopen .pwp{visibility:visible;transition:width .44s var(--glide),visibility 0s!important}
+body.pwopen:not(.pwmax) .pwp{width:var(--pww)}body.pwdrag .pwp{transition:none!important}
+/* the log drawer */
+.log{transition:height .42s var(--glide)!important}.lh svg{transition:transform .36s var(--spring)!important}
+/* the window itself: the page grows or shrinks a little while window.rs fades the whole window */
+html[data-win=open] .app{animation:wopen .42s var(--spring) both!important}
+html[data-win=close] .app{animation:wclose .18s cubic-bezier(.4,0,1,1) both!important}
+html[data-win=min] .app{transform-origin:50% 100%;animation:wmin .24s cubic-bezier(.5,0,.9,.5) both!important}
+@keyframes wopen{from{transform:scale(.94)}}@keyframes wclose{to{transform:scale(.95)}}@keyframes wmin{to{transform:translateY(46%) scale(.45)}}
 /* shortcut hints and the Undo button in a toast */
 .btn kbd,.pwbtn kbd,.tundo kbd{font:10px var(--mono);opacity:.6;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
 body.pwopen .pwbtn kbd{display:none}
@@ -597,7 +617,7 @@ body.pwopen .pwbtn kbd{display:none}
  .btn,.pwbtn,.tundo,.search input,.fbox input,.seg,.seg button,.side .ni,.sfoot .sb,.aimg,.appico,.pico{corner-shape:squircle;border-radius:11px}
  .page .list,.page .note,.page .tile,.spec,.toast{corner-shape:squircle;border-radius:17px}
  .mb{corner-shape:squircle;border-radius:24px}}
-@media (prefers-reduced-motion:reduce){.sw,.sw::after,.toast,#modal.show .mb{transition:none!important}.st.wait{animation:none}}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after,.toast,.toast.out,#modal,#modal.show,#modal .mb,#modal.show .mb,.pwp,body.pwopen .pwp,.log,.lh svg{transition:none!important}.st.wait{animation:none}html[data-win] .app{animation:none!important}}
 </style>
 </head>
 <body>
@@ -744,7 +764,9 @@ let S={tweaks:[],cats:[],info:{},gpus:{nvidia:[],amd:[]},admin:false}, sel=new S
 
 /* ---------- feedback */
 function toast(m,k="",ms=3200){const t=document.createElement("div"),x=document.createElement("span");t.className="toast "+k;x.textContent=m;t.appendChild(x);$("toasts").appendChild(t);
-  setTimeout(()=>t.remove(),ms);return t}
+  setTimeout(()=>toastOut(t),ms);return t}
+// slides away; the ones above it close the gap
+function toastOut(t){if(!t.isConnected||t.classList.contains("out"))return;if(calm())return t.remove();t.style.marginBottom=-(t.offsetHeight+8)+"px";t.classList.add("out");setTimeout(()=>t.remove(),460)}
 function log(m,k=""){const d=document.createElement("div");d.innerHTML=`<span class="t">${new Date().toTimeString().slice(0,8)}</span><span class="${k}">${esc(m)}</span>`;
   $("lb").appendChild(d);$("lb").scrollTop=1e9;$("last").textContent=m.trim()}
 window.ui={log};
@@ -984,7 +1006,7 @@ function renderPinwheel(){const head=th("Pinwheel AI");clearTimeout(pwT);
 /* ---- Pinwheel AI side panel, opened and closed with the AI button, in every edition. The toolkit lays a second web view over #pwview
    (window.rs); this page only says where. Pinwheel is used after signing in to an ank1toolkit.net account. */
 let PWS={open:false,max:false,drag:false,ready:false,timer:0,busy:false,code:"",tries:0}; // tries: quiet retries before an error is shown
-function pwPlace(reload){if(!window.ipc)return;const r=PWS.open&&PWS.ready&&!PWS.drag?$("pwview").getBoundingClientRect():null;
+function pwPlace(reload){if(!window.ipc)return;const r=PWS.open&&PWS.ready&&!PWS.drag&&!PWS.slide?$("pwview").getBoundingClientRect():null;
   window.ipc.postMessage(JSON.stringify(r?{sys:"side",on:true,x:r.left,y:r.top,w:r.width,h:r.height,reload:!!reload}:{sys:"side",on:false,reload:!!reload}))}
 function pwSay(text,btn,fn){$("pwview").innerHTML=`<div>${text}</div>${btn?`<button class="btn pri" id="pwgo">${btn}</button>`:""}`;if(btn)$("pwgo").onclick=fn}
 function pwSignAsk(note){pwSay(`<b>Sign in to use Pinwheel AI.</b><br>One free ank1toolkit.net account, with your email (Gmail works). Your browser opens; approve there and come back.${note?"<br><br>"+esc(note):""}`,"Sign in",pwSignIn)}
@@ -1015,7 +1037,10 @@ $("pwgrip").onpointerup=$("pwgrip").onpointercancel=()=>{if(!PWS.drag)return;PWS
   localStorage.setItem("pww",$("pwp").offsetWidth);if(PWS.ready)pwPlace()};
 $("pwgrip").ondblclick=()=>{localStorage.removeItem("pww");pwWidth(0)};
 addEventListener("resize",()=>{const w=+localStorage.getItem("pww")||0;if(w)pwWidth(w)});
-function pwSide(open){PWS.open=open===undefined?!PWS.open:!!open;if(!PWS.open)pwMax(false);document.body.classList.toggle("pwopen",PWS.open);
+function pwSide(open){PWS.open=open===undefined?!PWS.open:!!open;if(!PWS.open)pwMax(false);
+  // the AI is a window of its own on top of the page: it stays away until the panel has arrived
+  if(PWS.open!==document.body.classList.contains("pwopen")&&!calm()){clearTimeout(PWS.slideT);PWS.slide=true;PWS.slideT=setTimeout(()=>{PWS.slide=false;pwPlace()},450)}
+  document.body.classList.toggle("pwopen",PWS.open);
   localStorage.setItem("pwai",PWS.open?"1":"");
   if(!PWS.open){if(!PWS.code)clearTimeout(PWS.timer);pwPlace();return}
   if(PWS.code)return; // still waiting for the sign-in: its code stays on screen
@@ -1039,7 +1064,7 @@ function paintRows(ids,on){ids.forEach(id=>{const r=document.querySelector(`.row
 let LASTUNDO=null;
 function undoToast(m,fn,k="ok"){const t=toast(m,k,8000),b=document.createElement("button");b.className="tundo";b.innerHTML="Undo <kbd>Ctrl Z</kbd>";
   if(LASTUNDO){const old=LASTUNDO.el.querySelector(".tundo");if(old)old.remove()}
-  const me={el:t,until:Date.now()+8000,run:()=>{LASTUNDO=null;t.remove();fn()}};b.onclick=me.run;t.appendChild(b);LASTUNDO=me}
+  const me={el:t,until:Date.now()+8000,run:()=>{LASTUNDO=null;toastOut(t);fn()}};b.onclick=me.run;t.appendChild(b);LASTUNDO=me}
 function selBack(prev){sel=new Set(prev);if(cur==="Selected")go("Selected");else render(false);upd()}
 document.addEventListener("keydown",e=>{const typing=/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName),open=$("modal").classList.contains("show");
   if(e.key==="Escape"&&open&&$("mn")){e.stopImmediatePropagation();$("mn").click();return}
