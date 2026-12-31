@@ -53,19 +53,27 @@ pub fn run(mini: bool, args: &[String]) {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
+    // the setup is a small window of one size
+    let setup = crate::setup::active();
+    let (size, least) = if setup { (crate::setup::SIZE, crate::setup::SIZE) } else { ((1240.0, 800.0), (1020.0, 660.0)) };
     let window = WindowBuilder::new()
         .with_title("Ank1 Toolkit · Free beta")
         .with_decorations(false)
         .with_undecorated_shadow(true) // drop shadow + native edge resize on a borderless window
-        .with_min_inner_size(LogicalSize::new(1020.0, 660.0))
-        .with_inner_size(LogicalSize::new(1240.0, 800.0))
+        .with_min_inner_size(LogicalSize::new(least.0, least.1))
+        .with_inner_size(LogicalSize::new(size.0, size.1))
+        .with_resizable(!setup)
         // the icon compiled into the exe (resource 1): title/taskbar small icon, and the big one Alt+Tab shows
         .with_window_icon(exe_icon(None))
         .with_taskbar_icon(exe_icon(Some(64)))
         .with_visible(false) // stay hidden until the page is laid out, so no white flash is ever shown
         .build(&event_loop)
         .expect("window");
-    fit_to_screen(&window);
+    if setup {
+        window.set_title(crate::setup::title());
+    } else {
+        fit_to_screen(&window);
+    }
     center(&window);
     dark_background(&window);
 
@@ -90,6 +98,7 @@ pub fn run(mini: bool, args: &[String]) {
                 return;
             }
             let cmd = match sys.as_str() {
+                "max" if crate::setup::active() => "drag",
                 "max" => "max",
                 "ready" => "show",
                 _ => "drag",
@@ -129,6 +138,9 @@ pub fn run(mini: bool, args: &[String]) {
                 if crate::shots::active() {
                     return crate::shots::call(&ctx, &name, &a);
                 }
+                if crate::setup::active() {
+                    return crate::setup::call(&ctx, &name, &a);
+                }
                 // until this PC's licence is confirmed the page may only read (see license.rs)
                 #[cfg(feature = "license")]
                 if !crate::license::allowed(&name) {
@@ -147,7 +159,11 @@ pub fn run(mini: bool, args: &[String]) {
     let devtools = args.iter().any(|a| a == "--devtools");
     // WebView2 keeps its cache in %LOCALAPPDATA%\Ank1Toolkit\WebView2, not in a folder next to the exe,
     // so the exe stays a single file wherever it is.
-    let mut web_context = wry::WebContext::new(Some(std::path::PathBuf::from(format!("{}\\WebView2", win::local_data()))));
+    let mut web_context = wry::WebContext::new(Some(if setup {
+        std::env::temp_dir().join("Ank1ToolkitSetup") // its own, so it opens next to a running toolkit and can remove that folder
+    } else {
+        std::path::PathBuf::from(format!("{}\\WebView2", win::local_data()))
+    }));
     let webview = WebViewBuilder::new(&window)
         .with_web_context(&mut web_context)
         // the page is served from ank1://localhost/ (http://ank1.localhost/ in WebView2) so its relative
@@ -218,7 +234,9 @@ pub fn run(mini: bool, args: &[String]) {
                 "close" => {
                     window.set_visible(false); // hide first: tearing WebView2 down in a visible window flashes white
                     #[cfg(feature = "license")]
-                    crate::license::release(); // free the licence for the next start
+                    if !crate::setup::active() {
+                        crate::license::release();
+                    } // free the licence for the next start
                     *control_flow = ControlFlow::Exit;
                 }
                 #[cfg(feature = "shots")]
@@ -238,7 +256,9 @@ pub fn run(mini: bool, args: &[String]) {
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 window.set_visible(false);
                 #[cfg(feature = "license")]
-                crate::license::release();
+                if !crate::setup::active() {
+                    crate::license::release();
+                }
                 *control_flow = ControlFlow::Exit;
             }
             _ => {}
@@ -292,7 +312,7 @@ fn serve(req: wry::http::Request<Vec<u8>>) -> wry::http::Response<std::borrow::C
     use std::borrow::Cow;
     let path = req.uri().path().trim_start_matches('/').to_string();
     let (status, mime, body): (u16, &str, Cow<'static, [u8]>) = if path.is_empty() || path == "index.html" {
-        (200, "text/html; charset=utf-8", Cow::Borrowed(data::UI_HTML.as_bytes()))
+        (200, "text/html; charset=utf-8", Cow::Borrowed(if crate::setup::active() { data::SETUP_HTML } else { data::UI_HTML }.as_bytes()))
     } else if let Some(png) = path.strip_prefix("appicons/").and_then(data::app_icon) {
         (200, "image/png", Cow::Borrowed(png))
     } else {

@@ -13,6 +13,7 @@ mod pinwheel;
 mod posts;
 mod procs;
 mod routines;
+mod setup;
 mod startmenu;
 mod sysinfo;
 mod update;
@@ -32,6 +33,9 @@ fn main() {
         license::set_free();
     }
     let mini = true; // this edition always runs its own tweak set
+
+    // the setup and the uninstaller are this same program (setup.rs)
+    let setup = setup::init(&args) != setup::Mode::App;
 
     engine::load(mini, free);
     commands::load();
@@ -65,8 +69,9 @@ fn main() {
     }
 
     // a Start menu entry, so Windows search finds the toolkit by name (not while taking screenshots)
-    if !shots {
+    if !shots && !setup {
         startmenu::ensure("Ank1 Toolkit");
+        setup::refresh();
     }
     window::run(mini, &args);
 }

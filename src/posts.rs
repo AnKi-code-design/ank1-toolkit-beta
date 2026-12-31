@@ -12,7 +12,7 @@ use std::sync::Mutex;
 
 pub const SITE: &str = "https://ank1toolkit.net";
 /// The plan this build is for; the edition generator changes it for the Toolkit and the Beta.
-const PLAN: &str = "beta";
+pub const PLAN: &str = "beta";
 const PUBLIC_KEY: &str = "0a26b06ff71521a52f7719f92597001bb2d3665ec3c8acad0d0e0a3776774adf";
 
 static CACHE: Lazy<Mutex<HashMap<String, Value>>> = Lazy::new(|| Mutex::new(HashMap::new()));

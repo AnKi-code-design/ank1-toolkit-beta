@@ -126,6 +126,10 @@ pub fn reg_del(h: &str, p: &str, n: &str) {
 }
 
 /// Delete a subkey, but only when it has no values and no subkeys of its own (like Games.cs cleanup).
+/// Deletes one key that has no subkeys.
+pub fn reg_del_key(h: &str, p: &str) {
+    let _ = hive(h).delete_subkey_with_flags(p, KEY_WOW64_64KEY);
+}
 pub fn reg_del_key_if_empty(h: &str, p: &str) {
     if let Ok(k) = hive(h).open_subkey_with_flags(p, KEY_READ | KEY_WOW64_64KEY) {
         let has_vals = k.enum_values().next().is_some();
@@ -248,6 +252,13 @@ pub fn ps(script: &str) -> (i32, String) {
 pub fn ps3(script: &str) -> (i32, String, String) {
     let enc = ps_encoded(script);
     exec3("powershell.exe", &format!("-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {enc}"))
+}
+
+/// Starts a PowerShell script without a window and does not wait for it.
+pub fn ps_later(script: &str) -> std::io::Result<()> {
+    let mut cmd = Command::new("powershell.exe");
+    cmd.creation_flags(CREATE_NO_WINDOW).raw_arg(format!("-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {}", ps_encoded(script)));
+    cmd.current_dir(std::env::temp_dir()).spawn().map(|_| ())
 }
 
 /// True if a process with this image name (without ".exe") is running.
