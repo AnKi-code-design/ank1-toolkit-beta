@@ -456,6 +456,8 @@ body{background:var(--bg)}
 #modal{background:rgba(8,9,10,.8)}
 .plan{margin-left:7px;white-space:nowrap;flex:none;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid var(--line2);color:var(--txt);background:var(--surf2)}
 .plan.pro{border-color:var(--acc);color:var(--acc)}
+.planc{display:none;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--pc) 45%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--pc) 9%,var(--surf));color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.planc.on{display:flex}.planc:hover{border-color:var(--pc)}.planc .i{color:var(--pc);flex:none}.planc small{display:block;color:var(--mut);font-size:11px;line-height:1.3}.planc b{font-size:13px;font-weight:600;line-height:1.3}
 /* scrollbars like the website: a slim rounded thumb, no arrow buttons */
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -627,6 +629,7 @@ body.pwopen .pwbtn kbd{display:none}
         <button class="sb" onclick="doRestore()"><svg class="i"><use href="#i-history"/></svg>Create restore point</button>
         <button class="sb" onclick="pickRec()"><svg class="i"><use href="#i-listcheck"/></svg>Select recommended</button>
         <button class="sb" onclick="clearSel()"><svg class="i"><use href="#i-x"/></svg>Clear selection<span class="selc" id="selc" style="display:none"></span></button>
+        <button class="planc" id="planc" onclick="planInfo()" title="What your plan has"></button>
         <div class="hw" id="hw"></div>
       </div>
     </aside>
@@ -753,6 +756,15 @@ function ask(title,body,danger,ok,code){return new Promise(r=>{$("mb").className
 const real=t=>!t.action;
 const vendorMissing=c=>(c==="NVIDIA"&&!S.gpus.nvidia.length)||(c==="AMD"&&!S.gpus.amd.length);
 function catStats(c){const it=S.tweaks.filter(t=>t.cat===c&&real(t));return{n:it.length,a:it.filter(t=>t.status===true).length}}
+
+/* ---------- which plan this is: a card at the bottom of the menu; a click tells what it has */
+const PLANS={"Pro":["Toolkit Pro","var(--acc)","shield","Every tweak, command and tool, with the full antivirus scan of all drives."],
+  "Toolkit plan":["Toolkit","#9ece6a","check","100 tweaks, 200 commands and 6 tools, with the Antivirus (offline and quick scan) and the Troubleshooter."],
+  "Free beta":["Free Beta","#e0af68","download","20 tweaks, the System page, Windows commands and Pinwheel AI."]};
+const myPlan=()=>S.free?"Free beta":EDITION;
+function showPlan(){const p=PLANS[myPlan()],b=$("planc");b.classList.add("on");b.style.setProperty("--pc",p[1]);b.innerHTML=`${ic(p[2])}<span><small>Your plan</small><b>${p[0]}</b></span>`}
+async function planInfo(){const k=myPlan(),p=PLANS[k],top=k==="Pro";
+  if(await ask("Your plan: "+p[0],p[3]+(top?"\n\nYou have the biggest plan. Every update is included.":"\n\nEvery update is included. Pro has all 210 tweaks, 300 commands and 19 tools."),false,top?"OK":"See the plans")&&!top)api().open_target("https://ank1toolkit.net/#buy")}
 
 /* ---------- navigation */
 function buildNav(){const nav=$("nav");nav.querySelectorAll(".ni,.lbl").forEach(n=>n.remove());
@@ -1298,6 +1310,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key.toLowerCase()==="k")
   if(e.key==="Escape"){if($("modal").classList.contains("show"))return;$("q").value="";q="";place();render(false);$("q").blur()}});
 
 window.addEventListener("pywebviewready",async()=>{const i=await api().init(true);S=i;$("ver").textContent="v"+i.version;
+  showPlan();
   if(i.free){if(EDITION!=="Pro")$("ver").insertAdjacentHTML("afterend",'<span class="plan" title="The free Beta: 20 tweaks, System and Windows commands">Free</span>');document.title="Ank1 Toolkit · Free beta"}
   else if(!i.mini||EDITION!=="Pro"){$("ver").insertAdjacentHTML("afterend",`<span class="plan${EDITION==="Pro"?" pro":""}" title="Your plan: ${EDITION}">${{"Toolkit plan":"Toolkit","Free beta":"Free"}[EDITION]||EDITION}</span>`);document.title="Ank1 Toolkit · "+EDITION}
   document.querySelector(".nm").textContent="Ank1 Toolkit";

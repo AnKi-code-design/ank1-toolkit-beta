@@ -8,7 +8,7 @@ fn main() {
         res.set("FileDescription", "Ank1 Toolkit Beta");
         res.set("CompanyName", "AnKi-code-design");
         res.set("LegalCopyright", "AnKi-code-design");
-        res.set("OriginalFilename", "Ank1 Toolkit Beta.exe");
+        res.set("OriginalFilename", "Ank1Toolkit.exe");
         res.set("InternalName", "Ank1 Toolkit Beta");
         if let Err(e) = res.compile() {
             eprintln!("resource compile skipped: {e}");
