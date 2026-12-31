@@ -8,6 +8,7 @@ mod api;
 mod commands;
 mod data;
 mod engine;
+mod genie;
 mod json;
 mod pinwheel;
 mod posts;

@@ -100,6 +100,7 @@ pub fn run(mini: bool, args: &[String]) {
             let cmd = match sys.as_str() {
                 "max" if crate::setup::active() => "drag",
                 "max" => "max",
+                "soft" => "soft",
                 "ready" => "show",
                 _ => "drag",
             };
@@ -200,8 +201,11 @@ pub fn run(mini: bool, args: &[String]) {
         crate::shots::drive(move |c| drop(js.send_event(UserEvent::Eval(c))), move |c| drop(w.send_event(UserEvent::Win(c))));
     }
 
-    let mut maxed = false;
     let fade_proxy = proxy.clone();
+    let hwnd: isize = {
+        use tao::platform::windows::WindowExtWindows;
+        window.hwnd()
+    };
     let (mut closing, mut minimised) = (false, false);
     let mut side: Option<wry::WebView> = None; // Pinwheel AI's side panel, made the first time it is opened
     event_loop.run(move |event, _, control_flow| {
@@ -250,18 +254,48 @@ pub fn run(mini: bool, args: &[String]) {
                     }
                 }
                 c if c.starts_with("alpha:") => alpha(&window, c[6..].parse().ok()),
-                "solid" => alpha(&window, None),
-                "min" if motion() => {
-                    let _ = webview.evaluate_script(&win_state("min"));
-                    fade(&fade_proxy, 255, 0, 220, "min-now");
+                "solid" => {
+                    alpha(&window, None);
+                    system_motion(&window, true);
                 }
-                "min" | "min-now" => {
+                "min" if motion() && !minimised => drop(effect(&fade_proxy, move |send| {
+                    let shot = crate::genie::shoot(hwnd);
+                    if let Some(s) = &shot {
+                        crate::genie::genie(s, false, || send("alpha:0"), || {});
+                    }
+                    *LAST.lock().unwrap() = shot;
+                    send("min-now");
+                })),
+                "min" => window.set_minimized(true),
+                "min-now" => {
+                    // still see-through: it comes back out of the taskbar the same way. Watched from its own thread, because
+                    // Windows does not always tell a window that it was brought back
+                    system_motion(&window, false);
                     window.set_minimized(true);
                     minimised = true;
-                    let _ = webview.evaluate_script(&win_state(""));
-                    // never leave it see-through: coming back must always show the window
-                    alpha(&window, None);
+                    let p = fade_proxy.clone();
+                    std::thread::spawn(move || {
+                        while iconic(hwnd) {
+                            std::thread::sleep(std::time::Duration::from_millis(30));
+                        }
+                        let _ = p.send_event(UserEvent::Win("back".into()));
+                    });
                 }
+                "back" => {
+                    if minimised {
+                        minimised = false;
+                        let plays = effect(&fade_proxy, move |send| {
+                            if let Some(s) = LAST.lock().unwrap().take() {
+                                crate::genie::genie(&s, true, || {}, || send("solid"));
+                            }
+                        });
+                        if !plays {
+                            alpha(&window, None); // another effect is still running: never stay invisible
+                        }
+                    }
+                }
+                "soft" if motion() => drop(effect(&fade_proxy, move |_| crate::genie::soften(hwnd))),
+                "soft" => {}
                 "close" if motion() => {
                     if !closing {
                         closing = true;
@@ -269,9 +303,14 @@ pub fn run(mini: bool, args: &[String]) {
                         fade(&fade_proxy, 255, 0, 170, "close-now");
                     }
                 }
-                "max" => {
-                    maxed = !maxed;
-                    window.set_maximized(maxed);
+                "max" if motion() => drop(effect(&fade_proxy, move |send| {
+                    crate::genie::zoom(hwnd, || { send("alpha:0"); send("max-now") }, || send("solid"));
+                })),
+                "max" | "max-now" => {
+                    if c == "max-now" {
+                        system_motion(&window, false);
+                    }
+                    window.set_maximized(!window.is_maximized());
                 }
                 "drag" => {
                     let _ = window.drag_window();
@@ -301,12 +340,6 @@ pub fn run(mini: bool, args: &[String]) {
             // Alt+F4 or the taskbar: the same way out as the red button
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 let _ = fade_proxy.send_event(UserEvent::Win("close".into()));
-            }
-            Event::WindowEvent { event: WindowEvent::Focused(true), .. } if minimised => {
-                minimised = false;
-                if motion() {
-                    let _ = webview.evaluate_script(&win_state("open"));
-                }
             }
             _ => {}
         }
@@ -402,6 +435,48 @@ fn motion() -> bool {
     let mut on = BOOL(1);
     let ok = unsafe { SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut on as *mut _ as *mut _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)) }.is_ok();
     !ok || on.as_bool()
+}
+
+static LAST: std::sync::Mutex<Option<crate::genie::Shot>> = std::sync::Mutex::new(None);
+static PLAYING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Runs one window effect on its own thread; a second one waits for nobody and is left out. Whatever happens in it, the
+/// window is made solid again at the end (unless it is in the taskbar now).
+fn effect(proxy: &tao::event_loop::EventLoopProxy<UserEvent>, run: impl FnOnce(&dyn Fn(&str)) + Send + 'static) -> bool {
+    use std::sync::atomic::Ordering::SeqCst;
+    if PLAYING.swap(true, SeqCst) {
+        return false;
+    }
+    let p = proxy.clone();
+    std::thread::spawn(move || {
+        let last = std::cell::RefCell::new(String::new());
+        let send = |c: &str| {
+            *last.borrow_mut() = c.to_string();
+            let _ = p.send_event(UserEvent::Win(c.into()));
+        };
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&send)));
+        if last.borrow().as_str() != "min-now" {
+            send("solid");
+        }
+        PLAYING.store(false, SeqCst);
+    });
+    true
+}
+
+fn iconic(hwnd: isize) -> bool {
+    use windows::Win32::Foundation::HWND;
+    unsafe { windows::Win32::UI::WindowsAndMessaging::IsIconic(HWND(hwnd as _)).as_bool() }
+}
+
+/// Windows' own animation for minimising and maximising: off while ours plays, so there are never two.
+fn system_motion(window: &tao::window::Window, on: bool) {
+    use tao::platform::windows::WindowExtWindows;
+    use windows::Win32::Foundation::{BOOL, HWND};
+    use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_TRANSITIONS_FORCEDISABLED};
+    let off = BOOL(!on as i32);
+    unsafe {
+        let _ = DwmSetWindowAttribute(HWND(window.hwnd() as _), DWMWA_TRANSITIONS_FORCEDISABLED, &off as *const _ as *const _, 4);
+    }
 }
 
 /// Tells the page what its window is doing; "" ends it.

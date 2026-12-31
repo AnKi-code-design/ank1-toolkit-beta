@@ -1,7 +1,7 @@
 # Ank1 Toolkit Beta: Windows tweaks. Native x64 Windows binary.
 [package]
 name = "ank1-toolkit-beta"
-version = "1.8.0"
+version = "1.9.0"
 edition = "2021"
 build = "build.rs"
 rust-version = "1.74"
@@ -49,6 +49,7 @@ features = [
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
     "Win32_Storage_Xps",
     "Win32_Devices_DeviceAndDriverInstallation",
     "Win32_Storage_FileSystem",

@@ -599,8 +599,7 @@ body.pwopen:not(.pwmax) .pwp{width:var(--pww)}body.pwdrag .pwp{transition:none!i
 /* the window itself: the page grows or shrinks a little while window.rs fades the whole window */
 html[data-win=open] .app{animation:wopen .42s var(--spring) both!important}
 html[data-win=close] .app{animation:wclose .18s cubic-bezier(.4,0,1,1) both!important}
-html[data-win=min] .app{transform-origin:50% 100%;animation:wmin .24s cubic-bezier(.5,0,.9,.5) both!important}
-@keyframes wopen{from{transform:scale(.94)}}@keyframes wclose{to{transform:scale(.95)}}@keyframes wmin{to{transform:translateY(46%) scale(.45)}}
+@keyframes wopen{from{transform:scale(.94)}}@keyframes wclose{to{transform:scale(.95)}}
 /* shortcut hints and the Undo button in a toast */
 .btn kbd,.pwbtn kbd,.tundo kbd{font:10px var(--mono);opacity:.6;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
 body.pwopen .pwbtn kbd{display:none}
@@ -1028,7 +1027,10 @@ async function pwStart(){if(!PWS.open||PWS.busy||PWS.code)return;clearTimeout(PW
 /* the panel's width: dragged with the bar on its left edge, or the whole window with the maximize button */
 function pwWidth(w){if(!w)return document.body.style.removeProperty("--pww");
   document.body.style.setProperty("--pww",Math.round(Math.max(340,Math.min(w,Math.max(340,innerWidth-560))))+"px")}
-function pwMax(on){PWS.max=on===undefined?!PWS.max:!!on;document.body.classList.toggle("pwmax",PWS.max);$("pwmx").title=PWS.max?"Make smaller":"Maximize"}
+function pwMax(on){const to=on===undefined?!PWS.max:!!on;if(to===PWS.max)return;PWS.max=to;
+  // window.rs lays a picture of the window on top first and fades it, so the change is soft
+  if(window.ipc&&!calm()){window.ipc.postMessage(JSON.stringify({sys:"soft"}));setTimeout(pwMaxNow,90)}else pwMaxNow()}
+function pwMaxNow(){document.body.classList.toggle("pwmax",PWS.max);$("pwmx").title=PWS.max?"Make smaller":"Maximize"}
 $("pwmx").onclick=()=>pwMax();
 pwWidth(+localStorage.getItem("pww")||0);
 $("pwgrip").onpointerdown=e=>{e.preventDefault();$("pwgrip").setPointerCapture(e.pointerId);PWS.drag=true;document.body.classList.add("pwdrag");pwPlace()};

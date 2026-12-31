@@ -40,8 +40,7 @@ li.ok{color:var(--mut)}li.ok i{background:var(--ok);border-color:var(--ok)}li.ok
 /* the window itself: the page grows or shrinks a little while window.rs fades the whole window */
 html[data-win=open] .win{animation:wopen .42s var(--spring) both!important}
 html[data-win=close] .win{animation:wclose .18s cubic-bezier(.4,0,1,1) both!important}
-html[data-win=min] .win{transform-origin:50% 100%;animation:wmin .24s cubic-bezier(.5,0,.9,.5) both!important}
-@keyframes wopen{from{transform:scale(.94)}}@keyframes wclose{to{transform:scale(.95)}}@keyframes wmin{to{transform:translateY(46%) scale(.45)}}
+@keyframes wopen{from{transform:scale(.94)}}@keyframes wclose{to{transform:scale(.95)}}
 @media (prefers-reduced-motion:reduce){html[data-win] .win{animation:none!important}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head>
 <body><div class="win">
