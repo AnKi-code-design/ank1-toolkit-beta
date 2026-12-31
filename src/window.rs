@@ -164,7 +164,11 @@ pub fn run(mini: bool, args: &[String]) {
     } else {
         std::path::PathBuf::from(format!("{}\\WebView2", win::local_data()))
     }));
-    let webview = WebViewBuilder::new(&window)
+    // Right after an update or a quick restart the last window may still be closing, and WebView2 refuses the folder that
+    // one holds: try again for a few seconds instead of ending without a word
+    let mut tries = 0;
+    let webview = loop {
+    let built = WebViewBuilder::new(&window)
         .with_web_context(&mut web_context)
         // the page is served from ank1://localhost/ (http://ank1.localhost/ in WebView2) so its relative
         // appicons/*.png links resolve to the logos embedded in the exe
@@ -173,11 +177,22 @@ pub fn run(mini: bool, args: &[String]) {
         .with_initialization_script(SHIM)
         // --page "<name>" opens that page first (used to take screenshots of a tool page)
         .with_initialization_script(&format!("window.__ank1_start = {}; window.__ank1_demo = {};", jstr(&page_arg(args)), args.iter().any(|a| a == "--demo")))
-        .with_ipc_handler(ipc)
+        .with_ipc_handler(ipc.clone())
         .with_background_color((17, 18, 20, 255))
         .with_devtools(devtools)
-        .build()
-        .expect("webview");
+        .build();
+        match built {
+            Ok(w) => break w,
+            Err(_) if tries < 20 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(400));
+            }
+            Err(e) => {
+                no_window(&e.to_string());
+                return;
+            }
+        }
+    };
 
     #[cfg(feature = "shots")]
     if crate::shots::active() {
@@ -344,6 +359,14 @@ fn exe_icon(size: Option<u32>) -> Option<tao::window::Icon> {
 /// Big Windows scaling (125-200 %, "make everything bigger") or a small laptop screen leaves fewer logical pixels
 /// than the window wants: 1366x768 at 125 % is only 1093x614. The fixed minimum of 1020x660 then pushed the bottom of
 /// the app under the taskbar with no way to shrink it. The minimum and starting size now never exceed the screen.
+/// WebView2 is missing or broken: say so, instead of a program that seems to do nothing.
+fn no_window(why: &str) {
+    use windows::core::HSTRING;
+    use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR};
+    let text = format!("The window could not be opened. Restart the PC and try again. If it stays like this, install Microsoft Edge WebView2.\n\n{why}");
+    unsafe { MessageBoxW(None, &HSTRING::from(text), &HSTRING::from("Ank1 Toolkit"), MB_ICONERROR) };
+}
+
 fn fit_to_screen(window: &tao::window::Window) {
     let Some(mon) = window.current_monitor() else { return };
     let scale = mon.scale_factor().max(1.0);

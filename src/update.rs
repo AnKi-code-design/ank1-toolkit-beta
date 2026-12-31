@@ -33,6 +33,24 @@ fn released() -> Result<Value, String> {
     serde_json::from_str(&r.into_string().map_err(|e| e.to_string())?).map_err(|_| "The website sent something unexpected.".into())
 }
 
+/// Right after an update the old version is still closing. It holds the licence and the browser folder, so the new one
+/// waits until it is gone: its file (.old) can be deleted then. Runs before the window is made, and also helps when the
+/// update was started by an older version that knows nothing of this.
+pub fn settle() {
+    let Ok(me) = std::env::current_exe() else { return };
+    let old = me.with_extension("old");
+    let just_now = std::fs::metadata(&me).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|a| a.as_secs() < 180);
+    if !just_now {
+        return;
+    }
+    for _ in 0..60 {
+        if !old.exists() || std::fs::remove_file(&old).is_ok() {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+}
+
 pub fn check() -> Value {
     // what an earlier update left behind
     if let Ok(me) = std::env::current_exe() {

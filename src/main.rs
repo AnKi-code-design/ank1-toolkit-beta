@@ -73,6 +73,9 @@ fn main() {
         startmenu::ensure("Ank1 Toolkit");
         setup::refresh();
     }
+    if !setup {
+        update::settle();
+    }
     window::run(mini, &args);
 }
 
