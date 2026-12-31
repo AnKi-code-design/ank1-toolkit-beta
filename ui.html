@@ -1136,11 +1136,13 @@ addEventListener("pywebviewready",()=>setTimeout(admCheck,900));
 
 /* ---- the Update button: shows when there is a newer version; nothing is installed until it is pressed */
 let UPD=null;
-async function updCheck(){const r=await api().update_check().catch(()=>null);if(!r)return;UPD=r;const b=$("upbtn");b.style.display=r.available?"":"none";b.title="Update to "+(r.version||"the newest version")}
+async function updCheck(n=0){const r=await api().update_check().catch(()=>null);
+  if((!r||r.error)&&n<5)setTimeout(()=>updCheck(n+1),30e3); // no internet yet, or a slow answer: ask again soon, not in 10 minutes
+  if(!r||r.error)return;UPD=r;const b=$("upbtn");b.style.display=r.available?"":"none";b.title="Update to "+(r.version||"the newest version")}
 async function doUpdate(){if(!UPD||!UPD.available)return;
   if(!await ask("Update Ank1 Toolkit?","It updates to "+UPD.version+", closes and opens again by itself. Your settings and undo history stay.",false,"Update"))return;
   toast("Updating...","ok");const r=await api().update_apply()||{};if(!r.ok)return toast(r.error||"The update did not work","bad");api().close()}
-addEventListener("pywebviewready",()=>{setTimeout(updCheck,2500);setInterval(updCheck,10*60e3)});
+addEventListener("pywebviewready",()=>{setTimeout(updCheck,2500);setInterval(()=>updCheck(),10*60e3)});
 
 /* ===================================================== owner page
    Shown only when the terminal launcher saved an owner pass (it does that only for the site owner's email) and
