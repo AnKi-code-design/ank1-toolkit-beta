@@ -3,6 +3,7 @@
 #![allow(dead_code, unused_imports, unused_variables)] // shared modules carry helpers only the full edition uses
 
 mod account;
+mod activation;
 mod api;
 mod commands;
 mod data;
@@ -118,6 +119,20 @@ fn call_api(name: &str, args_json: &str, out_file: &str) {
     std::panic::set_hook(Box::new(|i| {
         let _ = std::fs::write(std::env::temp_dir().join("ank1-panic.txt"), i.to_string());
     }));
-    let r = api::call(&ctx, name, &args);
-    json::save(out_file, &json!({ "ms": sw.elapsed().as_millis() as u64, "r": r }));
+    let mut r = api::call(&ctx, name, &args);
+    // long jobs run on their own thread: ANK1_WAIT=av_state waits for the end and saves that answer
+    let mut steps: Vec<Value> = Vec::new();
+    if let Ok(state) = std::env::var("ANK1_WAIT") {
+        loop {
+            r = api::call(&ctx, &state, &[]);
+            if steps.last().map(|s| s["step"] != r["step"]).unwrap_or(true) {
+                steps.push(json!({ "ms": sw.elapsed().as_millis() as u64, "step": r["step"], "total": r["total"] }));
+            }
+            if r["running"] != true {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        }
+    }
+    json::save(out_file, &json!({ "ms": sw.elapsed().as_millis() as u64, "r": r, "steps": steps }));
 }

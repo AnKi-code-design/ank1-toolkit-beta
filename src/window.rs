@@ -226,6 +226,7 @@ pub fn run(mini: bool, args: &[String]) {
                     use tao::platform::windows::WindowExtWindows;
                     window.set_visible(true);
                     crate::shots::size(window.hwnd());
+                    let _ = webview.zoom(crate::shots::ZOOM as f64);
                 }
                 #[cfg(feature = "shots")]
                 c if c.starts_with("shot|") => {
@@ -247,6 +248,16 @@ pub fn run(mini: bool, args: &[String]) {
 
 /// A second web view inside the window that shows Pinwheel AI. It has no IPC handler, so nothing in it can call the
 /// toolkit, and it stays on Pinwheel's own address: web links open in the user's browser.
+/// Marks what is asked in the side panel, so Pinwheel answers about the toolkit only (tasks/pinwheel-toolkit.txt).
+/// His own window, opened from the Pinwheel AI page, is not marked and stays the full assistant.
+const PANEL_MARK: &str = r#"(() => { const send = window.fetch; window.fetch = (url, how) => {
+  const at = /\/api\/(chat|retry|launch)$/.exec(String(url));
+  if (at && how && typeof how.body === "string") try {
+    how = { ...how, body: JSON.stringify({ ...JSON.parse(how.body), toolkit: true }) };
+    if (at[1] === "launch") url = String(url).replace(/launch$/, "chat");
+  } catch (e) {}
+  return send.call(window, url, how); }; })();"#;
+
 fn side_panel(window: &tao::window::Window, context: &mut wry::WebContext, bounds: wry::Rect) -> Option<wry::WebView> {
     let url = crate::pinwheel::panel_url()?;
     let outside = |u: &str| {
@@ -258,6 +269,7 @@ fn side_panel(window: &tao::window::Window, context: &mut wry::WebContext, bound
         .with_web_context(context)
         .with_bounds(bounds)
         .with_url(url)
+        .with_initialization_script(PANEL_MARK)
         .with_background_color((17, 18, 20, 255))
         .with_navigation_handler(move |u: String| {
             let stay = u.starts_with(crate::pinwheel::PANEL_ORIGIN);

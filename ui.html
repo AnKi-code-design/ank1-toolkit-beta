@@ -326,6 +326,22 @@ h1 .hi .i{width:17px;height:17px}
 .rsn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:10px 16px;align-items:start}.rsn+.rsn{border-top:1px solid rgba(255,255,255,.06)}
 .rsn .pt{font:12px var(--mono);text-align:right;padding-top:1px}.rsn .tt{font-weight:600}.rsn .td{color:var(--mut);font-size:12.5px;margin-top:2px}
 .rsn.bad .pt{color:var(--bad)}.rsn.warn .pt{color:var(--warn)}.rsn.good .pt{color:var(--ok)}.rsn.info .pt{color:var(--mut)}
+.avcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 16px}
+.avc{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surf)}
+.avc p{margin:0;flex:1;color:var(--mut);font-size:12.5px;line-height:1.5}.avc .btn{align-self:flex-start}
+.avh{display:flex;align-items:center;gap:8px}.avh .i{color:var(--c)}.avh .tag{margin-left:auto}
+.avpr{display:flex;gap:10px;align-items:baseline;margin-bottom:9px;font-size:12.5px;color:var(--mut)}.avpr b{color:var(--txt)}.avpr .sp{flex:1}
+.meter.run i{animation:avrun 1.4s ease-in-out infinite alternate}@keyframes avrun{to{transform:translateX(233%)}}
+@media (prefers-reduced-motion:reduce){.meter.run i{animation:none}}
+.avw{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--mut)}.avw .mono{display:inline-block;width:34px;color:var(--bad)}
+.avr{display:flex;align-items:center;gap:12px;padding:10px 16px}.avr+.avr{border-top:1px solid var(--line)}.avr .tx{flex:1;min-width:0}.avr .td.mono{font-size:11px;overflow-wrap:anywhere}.avr input,.tsl input{accent-color:var(--c);flex:none}
+.tsr{display:flex;align-items:center;gap:12px;padding:10px 16px;flex:1;min-width:0}.tsr+.tsr,.tsl+.tsl{border-top:1px solid var(--line)}.tsr .tx{flex:1;min-width:0}.tsr .td{overflow-wrap:anywhere}
+.tsr .i{color:var(--mut);flex:none}.tsr.ok .i{color:var(--ok)}.tsr.bad .i{color:var(--bad)}.tsr.warn .i{color:var(--warn)}
+.tsl{display:flex;align-items:center;padding-left:16px}.tsl>i{width:13px;flex:none}.tsn{display:flex;gap:16px;align-items:flex-start;padding:14px 16px}.tsn .tx{flex:1}.tsn ul{margin:8px 0 0;padding-left:18px;color:var(--mut);font-size:12.5px;line-height:1.6}
+.note.act{align-items:center}.note.act .tx{flex:1;min-width:0}.note.act .btn{flex:none}
+.mb .inp{width:100%;box-sizing:border-box;margin:2px 0 14px;padding:9px 11px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--txt);font:13px var(--mono);letter-spacing:.04em}
+.chow{margin-top:4px;font-size:12.5px;color:var(--txt);max-width:78ch}.chow b{font-weight:600;color:var(--c)}
+@media (max-width:860px){.avcs{grid-template-columns:1fr}}
 .pscr{display:grid;grid-template-columns:64px minmax(0,1fr) 130px;gap:14px;align-items:center;padding:10px 16px;cursor:pointer}.scr+.pscr{border-top:1px solid rgba(255,255,255,.06)}
 .scr:hover{background:rgba(255,255,255,.03)}.scp{font:600 13px var(--mono);text-align:right}
 .engok{color:var(--ok)}.engoff{color:var(--warn)}
@@ -412,7 +428,7 @@ h1 .hi{display:none}
 .kb{flex:none;width:78px;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.02em;padding:3px 0;border-radius:5px;align-self:flex-start;margin-top:2px}
 .kb.run{background:rgba(122,162,247,.14);color:#7aa2f7}.kb.cmd{background:rgba(158,206,106,.13);color:#9ece6a}
 .kb.ps{background:rgba(125,207,255,.13);color:#7dcfff}.kb.reg{background:rgba(224,175,104,.14);color:#e0af68}
-.cmdr .cbt{display:flex;gap:6px;flex:none}.cmdr .cbt .btn.pri{min-width:78px}
+.cmdr .cbt{display:flex;gap:6px;flex:none}.cmdr .cbt .btn.pri{min-width:78px;justify-content:center;text-align:center}
 .cmdr .cadm{font-size:10.5px;color:#e0af68;margin-left:6px;font-weight:500}
 .beta{margin-left:7px;font-size:9.5px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:4px;background:#e0af68;color:#111214}
 /* ===== v7.2: solid, plain look =====
@@ -497,8 +513,9 @@ body.pwopen #modal{right:var(--pww)}body.pwopen #toasts{right:calc(var(--pww) + 
 .app .top{height:50px}
 .top .wc{display:flex;align-items:center;gap:8px;height:100%;padding:0 16px 0 2px}
 .top .wc button{width:12px;height:12px;padding:0;border:0;border-radius:50%;background:var(--bad);display:grid;place-items:center;transition:filter .1s}
-.top .wc button.x{order:-2;background:var(--bad)}
-.top .wc button:nth-child(1){order:-1;background:var(--warn)}
+/* mac dots in the order Windows uses: minimise, maximise, close in the corner */
+.top .wc button.x{background:var(--bad)}
+.top .wc button:nth-child(1){background:var(--warn)}
 .top .wc button:nth-child(2){background:var(--ok)}
 .top .wc button svg{width:7px;height:7px;opacity:0;stroke:rgba(0,0,0,.65);stroke-width:1.6;fill:none}
 .top .wc:hover button svg{opacity:1}
@@ -711,13 +728,14 @@ const SPECCOL={cpu:"#ff9e64",ram:"#4fd6be",chip:"#8cc63f",board:"#e0af68",disk:"
 function setColor(c){document.documentElement.style.setProperty("--c",COL[c]||"#7aa2f7")}
 const TOOLS=[];
 // the Tools menu, in groups of things that belong together (each edition shows the groups it has tools for)
+const PINNED=["Antivirus","Troubleshooter"]; // near the top of the menu, not between the tools
 const TGROUPS=[["Gaming & performance",["Game Optimizations","Overclock","CPU Tuning","BIOS Tweaks","Display"]],["Apps & startup",["Install Apps","Uninstaller","Startup"]],
-  ["Files & safety",["File Scanner","File Search"]],["Drivers & devices",["Drivers","Device Cleanup"]],["Network",["DNS Benchmark","Network Test"]],["Windows media",["Bootable USB","ISO Debloater"]]];
-function toolNav(add,nav){const head=t=>{const l=document.createElement("div");l.className="lbl";l.textContent=t;nav.appendChild(l)},left=new Set(TOOLS);
+  ["Files",["File Scanner","File Search"]],["Drivers & devices",["Drivers","Device Cleanup"]],["Network",["DNS Benchmark","Network Test"]],["Windows media",["Bootable USB","ISO Debloater"]]];
+function toolNav(add,nav){const head=t=>{const l=document.createElement("div");l.className="lbl";l.textContent=t;nav.appendChild(l)},left=new Set(TOOLS.filter(c=>!PINNED.includes(c)));
   for(const [name,list] of TGROUPS){const have=list.filter(c=>left.has(c));if(!have.length)continue;head(name);have.forEach(c=>{add(c,0);left.delete(c)})}
   if(left.size){head("More tools");left.forEach(c=>add(c,0))}}
-Object.assign(ICON,{"BIOS Tweaks":"board","File Scanner":"shield","Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
-Object.assign(COL,{"BIOS Tweaks":"#eed49f","File Scanner":"#8cbf91","Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
+Object.assign(ICON,{"BIOS Tweaks":"board","Antivirus":"shield","Troubleshooter":"wrench","File Scanner":"file","Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
+Object.assign(COL,{"BIOS Tweaks":"#eed49f","Antivirus":"#9ece6a","Troubleshooter":"#7dcfff","File Scanner":"#8cbf91","Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S={tweaks:[],cats:[],info:{},gpus:{nvidia:[],amd:[]},admin:false}, sel=new Set(), cur="Overview", filt="all", q="", busy=false;
 
@@ -742,7 +760,7 @@ function buildNav(){const nav=$("nav");nav.querySelectorAll(".ni,.lbl").forEach(
     let count="";if(c!=="Overview"&&c!=="System"&&c!=="Owner"&&c!=="From Ank1"&&!TOOLS.includes(c)){const s=catStats(c);count=vendorMissing(c)?"n/a":S.stale&&!S.tweaks.some(t=>t.cat===c&&t.status!=null)?"…":(s.n?`${s.a}/${s.n}`:S.tweaks.filter(t=>t.cat===c).length)}
     d.innerHTML=`<span class="n">${i?String(i).padStart(2,"0"):""}</span>${ic(ICON[c])}<span>${c}</span><span class="c">${count}</span>`;
     d.onclick=()=>{$("q").value="";q="";go(c)};nav.appendChild(d)};
-  add("Overview",0);add("System",0);add("From Ank1",0);if(OWN)add("Owner",0);const l=document.createElement("div");l.className="lbl";l.textContent="Configuration";nav.appendChild(l);
+  add("Overview",0);add("System",0);if(!S.free&&!(S.mini&&EDITION==="Pro"))PINNED.filter(c=>TOOLS.includes(c)).forEach(c=>add(c,0));add("From Ank1",0);if(OWN)add("Owner",0);const l=document.createElement("div");l.className="lbl";l.textContent="Configuration";nav.appendChild(l);
   S.cats.forEach((c,i)=>add(c,i+1));
   if(TOOLS.length&&!S.free){toolNav(add,nav)}const pro=document.createElement("div");pro.className="lbl";pro.style.cursor="pointer";pro.textContent="More tweaks and tools: get the Toolkit ↗";pro.onclick=()=>api().open_target("https://ank1toolkit.net");nav.appendChild(pro);place()}
 function place(){const a=[...document.querySelectorAll(".ni")].find(n=>n.dataset.c===cur);
@@ -853,7 +871,7 @@ function renderSystem(){
   const devHTML=order.filter(g=>groups[g]).map(g=>card(i++,"plug",g,`<ul class="dl">${groups[g].map(d=>`<li><span>${esc(d.n)}</span>${d.x?`<span class="x">×${d.x}</span>`:""}</li>`).join("")}</ul>`)).join("");
   $("page").innerHTML=head+`<h1><span class="hi">${ic("monitor")}</span>${esc(s.maker&&s.maker!=="To Be Filled By O.E.M."?s.board.product||s.model:s.host)}</h1>
    <div class="desc">${esc(s.os)} ${esc(s.ver||"")} · build ${esc(s.build)} · up ${esc(s.uptime)}</div>
-   ${sysTabs()}
+   ${sysTabs()}${actCard()}
    <div class="tools"><button class="btn" onclick="loadSys(true)">${ic("refresh")}Refresh</button><button class="btn" onclick="copySpecs()">${ic("copy")}Copy specs</button></div>
    <div class="specs">
     ${card(i++,"cpu","Processor",`<div class="big">${esc(s.cpu.name)}</div>${kv([["Cores / threads",`${s.cpu.cores} / ${s.cpu.threads}`],["Base clock",s.cpu.mhz?(s.cpu.mhz/1000).toFixed(2)+" GHz":""],["L3 cache",s.cpu.l3?(s.cpu.l3/1024)+" MB":""],["Socket",s.cpu.socket]])}`)}
@@ -866,7 +884,18 @@ function renderSystem(){
     ${card(i++,"win","Windows",kv([["Edition",s.os],["Version",s.ver],["Build",s.build],["Architecture",s.arch],["Installed",s.installed],["Uptime",s.uptime],["Computer name",s.host]]))}
    </div>
    <div class="gh" style="position:static">Connected devices <span>· ${(s.devices||[]).length}</span></div>
-   <div class="devs">${devHTML}</div>`;bindSysTabs()}
+   <div class="devs">${devHTML}</div>`;bindSysTabs();bindAct()}
+/* ---------- Windows activation, at the top of the System page (activation.rs) */
+let ACT=null;
+function actCard(){if(!ACT){if(!LOADING.act){LOADING.act=1;api().act_status().then(r=>{ACT=r;LOADING.act=0;if(cur==="System")render(false)})}return `<div class="note" id="act">${ic("win")}<div>Checking the Windows activation...</div></div>`}
+  if(ACT.error)return"";
+  return `<div class="note act ${ACT.active?"ok":"bad"}" id="act">${ic(ACT.active?"check":"alert")}<div class="tx"><b>${ACT.active?"Windows is activated":"Windows is not activated"}</b><div>${ACT.active?`${esc(ACT.os)}${ACT.kind?" · "+esc(ACT.kind):""}${ACT.key?` · key ends in ${esc(ACT.key)}`:""}${ACT.days>0?` · renews in ${ACT.days} days`:""}`:"Enter your own product key, or open the Windows settings: after new hardware, the troubleshooter there can bring your licence back."}</div></div>
+   <button class="btn sm" id="actk">${ACT.active?"Change key":"Enter key"}</button><button class="btn sm" id="acts">Activation settings</button></div>`}
+function bindAct(){if($("acts"))$("acts").onclick=()=>api().act_settings();
+  if($("actk"))$("actk").onclick=()=>{$("mb").className="mb";$("mb").innerHTML=`<h3>Enter your Windows key</h3><p>It has 25 characters and is on your receipt, in the email from the shop or on the PC. It goes only to Windows and is not saved by the toolkit.</p><input id="actv" class="inp" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" maxlength="29" spellcheck="false" autocomplete="off"><div class="mr"><button class="btn" id="mn">Cancel <kbd>Esc</kbd></button><button class="btn pri" id="my">Activate</button></div>`;
+    $("modal").classList.add("show");const i=$("actv");i.focus();i.oninput=()=>{i.value=(i.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,25).match(/.{1,5}/g)||[]).join("-")};
+    $("mn").onclick=()=>$("modal").classList.remove("show");$("my").onclick=async()=>{const k=i.value;$("my").disabled=true;$("my").textContent="Activating...";const r=await api().act_key(k);$("modal").classList.remove("show");i.value="";
+      toast(r.ok?"Windows is activated":r.error,r.ok?"ok":"bad",7000);ACT=null;render(false)}}}
 /* ===================================================== tools */
 const TINFO={"Startup":"Everything that starts with Windows: Run keys, Startup folders, scheduled tasks and third-party services. Switching an entry off is reversible and uses the same flag as Task Manager.",
  "Uninstaller":"Desktop and Store apps. After an uninstall it scans for leftovers: folders go to the Recycle Bin and registry keys are backed up to a .reg file before removal.",
@@ -1189,13 +1218,13 @@ const KB={run:"Win+R",cmd:"CMD",ps:"PowerShell",reg:"Registry"},KBTN={run:"Open"
 function cmdsHTML(list,title){if(!list.length)return"";
   return `<div class="grp"><div class="gh">${esc(title)} <span>· ${list.length}</span></div><div class="list">${list.map(x=>`<div class="cmdr">
     <span class="kb ${x.kind}">${KB[x.kind]}</span>
-    <div class="tx"><div class="tt">${esc(x.name)}${x.admin?'<span class="cadm">admin</span>':""}</div><div class="td">${esc(x.desc)}</div><code>${esc(x.cmd)}</code></div>
-    <div class="cbt"><button class="btn sm" data-ccopy="${x.id}">Copy</button><button class="btn sm pri" data-crun="${x.id}">${KBTN[x.kind]}</button></div></div>`).join("")}</div></div>`}
+    <div class="tx"><div class="tt">${esc(x.name)}${x.admin?'<span class="cadm">admin</span>':""}</div><div class="td">${esc(x.desc)}</div>${x.how?`<div class="chow"><b>What to do</b> ${esc(x.how)}</div>`:""}<code>${esc(x.cmd)}</code></div>
+    <div class="cbt"><button class="btn sm" data-ccopy="${x.id}">Copy</button><button class="btn sm pri" data-crun="${x.id}">${x.apply?"Apply":KBTN[x.kind]}</button></div></div>`).join("")}</div></div>`}
 function bindCmds(){const by=id=>S.commands.find(x=>x.id===id);
   document.querySelectorAll("[data-ccopy]").forEach(b=>b.onclick=async()=>{await api().copy_text(by(b.dataset.ccopy).cmd);toast("Copied","ok")});
   document.querySelectorAll("[data-crun]").forEach(b=>b.onclick=async()=>{const x=by(b.dataset.crun);
-    if(x.confirm&&!await ask(x.name+"?",x.desc+"\n\n"+x.cmd,true,KBTN[x.kind]))return;
-    const r=await api().cmd_run(x.id);r.ok?toast(x.name+" opened","ok"):toast(r.error||"Could not start it","bad")})}
+    if(x.confirm&&!await ask(x.name+"?",x.desc+"\n\n"+(x.how||x.cmd),true,x.apply?"Apply":KBTN[x.kind]))return;
+    const r=await api().cmd_run(x.id);r.ok?toast(x.name+(x.apply?" started":" opened"),"ok"):toast(r.error||"Could not start it","bad")})}
 
 function renderSearch(){const w=q.toLowerCase(),items=S.tweaks.filter(t=>(t.name+" "+t.desc+" "+t.cat+" "+t.grp).toLowerCase().includes(w));
   const cm=(S.commands||[]).filter(x=>(x.name+" "+x.desc+" "+x.cmd+" "+KB[x.kind]).toLowerCase().includes(w));

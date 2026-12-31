@@ -94,6 +94,13 @@ pub fn run(id: &str) -> Result<(), String> {
         }
         "reg" => {
             let (h, rest) = c.split_once('\\').unwrap_or((c.as_str(), ""));
+            // regedit would silently open the nearest key that does exist, and that is confusing
+            let hive = match h { "HKLM" => winreg::enums::HKEY_LOCAL_MACHINE, "HKCR" => winreg::enums::HKEY_CLASSES_ROOT, "HKU" => winreg::enums::HKEY_USERS, _ => winreg::enums::HKEY_CURRENT_USER };
+            if let Err(e) = winreg::RegKey::predef(hive).open_subkey(rest) {
+                if e.kind() == std::io::ErrorKind::NotFound {
+                    return Err("This key is not on your PC: nothing is set there, and that is normal.".into());
+                }
+            }
             let last = format!("Computer\\{}\\{}", root_name(h), rest);
             win::reg_set("HKCU", r"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit", "LastKey", win::SZ, &Value::from(last));
             shell("regedit.exe", Some("/m"), false)

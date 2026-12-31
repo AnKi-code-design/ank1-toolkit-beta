@@ -7,7 +7,8 @@
   "cmd": "ms-settings:",
   "desc": "Open the Settings app.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Pick a section on the left. Every switch works at once, there is no Save button."
  },
  {
   "id": "c1",
@@ -17,7 +18,8 @@
   "cmd": "control",
   "desc": "The classic Control Panel.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Set View by to Small icons at the top right to see everything, then open what you need."
  },
  {
   "id": "c2",
@@ -27,7 +29,8 @@
   "cmd": "sysdm.cpl",
   "desc": "Computer name, System Restore, remote access, advanced system settings.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Computer name, Hardware and System Protection are tabs. Change what you need, press Apply, then OK."
  },
  {
   "id": "c3",
@@ -37,7 +40,8 @@
   "cmd": "rundll32.exe sysdm.cpl,EditEnvironmentVariables",
   "desc": "Edit PATH and other environment variables.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "To add a folder to PATH: click Path, Edit, New, paste the folder, OK. Open apps see it after a restart."
  },
  {
   "id": "c4",
@@ -47,7 +51,8 @@
   "cmd": "winver",
   "desc": "Shows the exact Windows version and build.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Just read the version, then press OK."
  },
  {
   "id": "c5",
@@ -57,7 +62,8 @@
   "cmd": "msinfo32",
   "desc": "Every hardware and software detail of this PC.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Pick a section on the left. Use Find at the bottom to search. It only shows, nothing changes."
  },
  {
   "id": "c6",
@@ -67,7 +73,8 @@
   "cmd": "systeminfo",
   "desc": "Install date, last boot, RAM, installed updates and network cards.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c7",
@@ -77,7 +84,8 @@
   "cmd": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
   "desc": "Edition, build number and registered owner.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "DisplayVersion and CurrentBuild show the version. Only look here, don't edit."
  },
  {
   "id": "c14",
@@ -87,7 +95,8 @@
   "cmd": "ms-settings:personalization",
   "desc": "Background, colors, themes, lock screen.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Pick Background, Colors, Themes or Lock screen. Changes show at once."
  },
  {
   "id": "c15",
@@ -97,7 +106,8 @@
   "cmd": "ms-settings:taskbar",
   "desc": "Taskbar items, alignment and behaviour.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch items off to hide them. Taskbar behaviors at the bottom has the alignment."
  },
  {
   "id": "c16",
@@ -107,7 +117,8 @@
   "cmd": "shell:::{ED7BA470-8E54-465E-825C-99712043E01C}",
   "desc": "One folder with every Control Panel setting.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Type in the search box at the top right, then double-click a setting."
  },
  {
   "id": "c17",
@@ -117,7 +128,9 @@
   "cmd": "Stop-Process -Name explorer -Force",
   "desc": "Reloads the taskbar and desktop; Windows starts Explorer again by itself.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Apply. The taskbar disappears for a second and comes back.",
+  "apply": true
  },
  {
   "id": "c18",
@@ -127,7 +140,8 @@
   "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
   "desc": "Where most taskbar and Explorer options live.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Hidden: 1 shows hidden files. HideFileExt: 0 shows file extensions. TaskbarAl: 0 is left, 1 is centre. Restart Explorer after a change."
  },
  {
   "id": "c19",
@@ -137,7 +151,8 @@
   "cmd": "HKCU\\Control Panel\\Desktop",
   "desc": "Menu delay, wallpaper and window behaviour.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "MenuShowDelay is the menu delay in milliseconds (400 is normal). Sign out after a change."
  },
  {
   "id": "c20",
@@ -147,7 +162,8 @@
   "cmd": "control folders",
   "desc": "Hidden files, file extensions, how folders open.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Open the View tab, tick what you want, press Apply."
  },
  {
   "id": "c21",
@@ -157,7 +173,8 @@
   "cmd": "shell:startup",
   "desc": "Shortcuts here start when you sign in.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Drop a shortcut here to start it with Windows. Delete a shortcut to stop it."
  },
  {
   "id": "c22",
@@ -167,7 +184,8 @@
   "cmd": "shell:appsfolder",
   "desc": "Every installed app, including Store apps.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Right-click an app to pin or uninstall it."
  },
  {
   "id": "c23",
@@ -177,7 +195,8 @@
   "cmd": "shell:sendto",
   "desc": "Add or remove items in the right-click Send to menu.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Drop a shortcut of a folder or app here. It then appears under right-click, Send to."
  },
  {
   "id": "c24",
@@ -187,7 +206,8 @@
   "cmd": "%appdata%",
   "desc": "Where apps keep settings and saves.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Find the app's folder. Close the app before you change or copy anything in it."
  },
  {
   "id": "c25",
@@ -197,7 +217,8 @@
   "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders",
   "desc": "Where Desktop, Documents and Downloads really point to.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Change these in the folder's Properties, Location tab, not here."
  },
  {
   "id": "c29",
@@ -207,7 +228,8 @@
   "cmd": "msconfig",
   "desc": "Boot options and safe mode.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Boot tab, tick Safe boot for safe mode. Untick it afterwards or Windows keeps starting in safe mode."
  },
  {
   "id": "c30",
@@ -217,7 +239,8 @@
   "cmd": "netplwiz",
   "desc": "Manage accounts; untick the password box for automatic sign-in.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Untick 'Users must enter a user name', press Apply, type your password once. If the box is missing, switch off 'only allow Windows Hello' in Sign-in options first."
  },
  {
   "id": "c31",
@@ -227,7 +250,8 @@
   "cmd": "ms-settings:signinoptions",
   "desc": "PIN, password, Windows Hello.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Click PIN, Face or Password and press Set up or Change."
  },
  {
   "id": "c32",
@@ -237,7 +261,8 @@
   "cmd": "ms-settings:startupapps",
   "desc": "Which apps start with Windows.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch off what you don't need at start. Leave your antivirus and audio driver on."
  },
  {
   "id": "c33",
@@ -247,7 +272,8 @@
   "cmd": "bcdedit /enum",
   "desc": "Lists the boot menu entries (read only).",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c34",
@@ -257,7 +283,9 @@
   "cmd": "shutdown /r /o /t 0",
   "desc": "Restarts now into the recovery menu (safe mode, startup repair).",
   "admin": false,
-  "confirm": true
+  "confirm": true,
+  "how": "Save your work first. Choose Troubleshoot, Advanced options, in the blue menu.",
+  "apply": true
  },
  {
   "id": "c35",
@@ -267,7 +295,9 @@
   "cmd": "shutdown /r /fw /t 0",
   "desc": "Restarts now straight into the firmware setup.",
   "admin": true,
-  "confirm": true
+  "confirm": true,
+  "how": "Save your work first. The PC restarts into the BIOS; leave it with Save & Exit.",
+  "apply": true
  },
  {
   "id": "c36",
@@ -277,7 +307,8 @@
   "cmd": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
   "desc": "Shell, auto sign-in and sign-in behaviour.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Shell should be explorer.exe and Userinit should end with userinit.exe, followed by a comma. Anything else can be malware."
  },
  {
   "id": "c37",
@@ -287,7 +318,8 @@
   "cmd": "ms-settings:privacy",
   "desc": "All privacy and permission settings.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Go through the list and switch off what you don't want to share."
  },
  {
   "id": "c38",
@@ -297,7 +329,8 @@
   "cmd": "ms-settings:privacy-webcam",
   "desc": "Which apps may use the camera.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch off apps that don't need the camera."
  },
  {
   "id": "c39",
@@ -307,7 +340,8 @@
   "cmd": "ms-settings:privacy-microphone",
   "desc": "Which apps may use the microphone.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch off apps that don't need the microphone. Keep Discord and your games on."
  },
  {
   "id": "c40",
@@ -317,7 +351,8 @@
   "cmd": "ms-settings:privacy-location",
   "desc": "Which apps may see your location.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch Location services off for everything, or per app below."
  },
  {
   "id": "c41",
@@ -327,7 +362,8 @@
   "cmd": "Get-ScheduledTask -TaskPath '\\Microsoft\\Windows\\Application Experience\\' | Select-Object TaskName, State",
   "desc": "Shows whether the app-compatibility telemetry tasks are on.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c42",
@@ -337,7 +373,8 @@
   "cmd": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
   "desc": "Telemetry level set by policy (if any).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "AllowTelemetry: 0 or 1 sends the least. If the key is missing, no policy is set."
  },
  {
   "id": "c43",
@@ -347,7 +384,8 @@
   "cmd": "taskmgr",
   "desc": "Running apps, CPU, memory, disk.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Click CPU or Memory to sort. Select a frozen app and press End task."
  },
  {
   "id": "c44",
@@ -357,7 +395,8 @@
   "cmd": "resmon",
   "desc": "Exactly which process uses disk, network or memory.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Open the Disk or Network tab and sort by Total to see what is busy."
  },
  {
   "id": "c45",
@@ -367,7 +406,8 @@
   "cmd": "SystemPropertiesPerformance",
   "desc": "Visual effects and virtual memory (page file).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Choose Adjust for best performance, or untick single effects, then Apply. Virtual memory is under Advanced."
  },
  {
   "id": "c46",
@@ -377,7 +417,8 @@
   "cmd": "services.msc",
   "desc": "Start, stop and set the start type of services.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Double-click a service, choose the Startup type, press Apply. If you don't know a service, leave it."
  },
  {
   "id": "c47",
@@ -387,7 +428,8 @@
   "cmd": "perfmon /report",
   "desc": "A 60-second report that flags performance problems.",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Wait 60 seconds. Red lines under Warnings are the problems, with what to do."
  },
  {
   "id": "c48",
@@ -397,7 +439,8 @@
   "cmd": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name, Id, CPU, @{n='RAM MB';e={[math]::Round($_.WorkingSet64/1MB)}}",
   "desc": "The 15 processes that used the most CPU, with their memory.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c49",
@@ -407,7 +450,8 @@
   "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
   "desc": "How Windows splits CPU time between the active app and the rest.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Win32PrioritySeparation: 2 is the Windows value, 26 (hex) favours the active app."
  },
  {
   "id": "c50",
@@ -417,7 +461,8 @@
   "cmd": "ms-settings:gaming-gamemode",
   "desc": "Turn Game Mode on or off.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch Game Mode on. It works from the next game you start."
  },
  {
   "id": "c51",
@@ -427,7 +472,8 @@
   "cmd": "ms-settings:display-advancedgraphics",
   "desc": "Per-app GPU choice, HAGS, windowed-game optimizations.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Add your game, press Options, choose High performance, Save."
  },
  {
   "id": "c52",
@@ -437,7 +483,8 @@
   "cmd": "dxdiag",
   "desc": "DirectX version, GPU and driver details.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Wait for the green bar, then read the Display tabs. Save All Information makes a file for support."
  },
  {
   "id": "c53",
@@ -447,7 +494,8 @@
   "cmd": "joy.cpl",
   "desc": "Test and calibrate controllers.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Select your controller, Properties. Test shows every button; Settings has Calibrate."
  },
  {
   "id": "c54",
@@ -457,7 +505,8 @@
   "cmd": "Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion, CurrentRefreshRate, VideoModeDescription",
   "desc": "Your graphics cards, driver versions and current refresh rate.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c55",
@@ -467,7 +516,8 @@
   "cmd": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
   "desc": "The GPU choice and DirectX flags saved per game.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Easier in Graphics settings. GpuPreference=2 means high performance."
  },
  {
   "id": "c56",
@@ -477,7 +527,8 @@
   "cmd": "HKCU\\System\\GameConfigStore",
   "desc": "Fullscreen optimization and Game DVR switches.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "GameDVR_Enabled: 0 is off, 1 is on."
  },
  {
   "id": "c65",
@@ -487,7 +538,8 @@
   "cmd": "powercfg.cpl",
   "desc": "Choose or edit the power plan.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Choose a plan. Change plan settings lets you edit its times."
  },
  {
   "id": "c66",
@@ -497,7 +549,8 @@
   "cmd": "powercfg /list",
   "desc": "All power plans; the active one has a *.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c67",
@@ -507,7 +560,9 @@
   "cmd": "powershell -NoProfile -Command \"$d=Join-Path $env:TEMP ([guid]::NewGuid()); New-Item -ItemType Directory $d | Out-Null; $z=Join-Path $d 'p.zip'; Invoke-WebRequest -UseBasicParsing 'https://github.com/QuakedK/Oneclick/raw/4a447a4f510898801027a8f1095ca6d9635e99eb/Downloads/V8.0/PowerPlans.zip' -OutFile $z; if((Get-FileHash $z).Hash -ne '6BB495C29B71FAE00716BBC31F4ABCE1A379D889D23BC61A61BC59138E60F2E9'){throw 'Hash mismatch'}; Expand-Archive $z $d; powercfg /import (Join-Path $d 'PowerPlans\\Quaked Ultimate Performance.pow'); Remove-Item $d -Recurse -Force\"",
   "desc": "Adds the plan by QuakedK (github.com/QuakedK) to Power options.",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Apply, then choose the plan in Power options.",
+  "apply": true
  },
  {
   "id": "c68",
@@ -517,7 +572,8 @@
   "cmd": "powercfg /requests",
   "desc": "Apps and drivers that block sleep or the screen turning off.",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c69",
@@ -527,7 +583,8 @@
   "cmd": "powercfg /lastwake",
   "desc": "The device that last woke the PC from sleep.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c70",
@@ -537,7 +594,8 @@
   "cmd": "powercfg /energy /output \"%TEMP%\\energy-report.html\" && start \"\" \"%TEMP%\\energy-report.html\"",
   "desc": "Watches the PC for 60 s and opens a report of power problems.",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and don't touch the PC for a minute. Red blocks in the report are the problems."
  },
  {
   "id": "c71",
@@ -546,8 +604,9 @@
   "name": "Battery report (laptops)",
   "cmd": "powercfg /batteryreport /output \"%TEMP%\\battery-report.html\" && start \"\" \"%TEMP%\\battery-report.html\"",
   "desc": "Battery wear and usage history.",
-  "admin": false,
-  "confirm": false
+  "admin": true,
+  "confirm": false,
+  "how": "Press Run. Compare Full charge capacity with Design capacity: far lower means a worn battery."
  },
  {
   "id": "c72",
@@ -557,7 +616,8 @@
   "cmd": "main.cpl",
   "desc": "Pointer speed, Enhance pointer precision, buttons.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Pointer Options, untick Enhance pointer precision for steady aim, press Apply."
  },
  {
   "id": "c73",
@@ -567,7 +627,8 @@
   "cmd": "mmsys.cpl",
   "desc": "Playback and recording devices, formats, exclusive mode.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Right-click your device, Set as Default. Properties, Advanced has the sample rate."
  },
  {
   "id": "c74",
@@ -577,7 +638,8 @@
   "cmd": "ms-settings:sound",
   "desc": "Output and input device, volume mixer.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Choose your output and input device at the top."
  },
  {
   "id": "c75",
@@ -587,7 +649,8 @@
   "cmd": "osk",
   "desc": "A keyboard you click with the mouse.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Click the keys with the mouse. Close it with the X."
  },
  {
   "id": "c76",
@@ -597,7 +660,8 @@
   "cmd": "Get-PnpDevice -Class AudioEndpoint -PresentOnly | Select-Object FriendlyName, Status",
   "desc": "Every speaker and microphone Windows sees.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c77",
@@ -607,7 +671,8 @@
   "cmd": "HKCU\\Control Panel\\Mouse",
   "desc": "Speed, acceleration curve, double-click time.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "MouseSpeed, MouseThreshold1 and MouseThreshold2 all at 0 means no acceleration."
  },
  {
   "id": "c78",
@@ -617,7 +682,8 @@
   "cmd": "HKCU\\Control Panel\\Keyboard",
   "desc": "Repeat delay and repeat rate.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "KeyboardDelay 0 is the shortest delay, KeyboardSpeed 31 the fastest repeat."
  },
  {
   "id": "c79",
@@ -627,7 +693,8 @@
   "cmd": "ncpa.cpl",
   "desc": "All adapters: IP settings, DNS, enable/disable.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Right-click your adapter, Properties, then double-click Internet Protocol Version 4 to set the IP or DNS."
  },
  {
   "id": "c80",
@@ -637,7 +704,8 @@
   "cmd": "ms-settings:network-status",
   "desc": "Connection status and network reset.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Open your connection to see its details. Network reset is under Advanced network settings."
  },
  {
   "id": "c81",
@@ -647,7 +715,8 @@
   "cmd": "ipconfig /all",
   "desc": "IP address, gateway, DNS servers and MAC of every adapter.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run. IPv4 Address is this PC, Default Gateway is your router."
  },
  {
   "id": "c82",
@@ -657,7 +726,9 @@
   "cmd": "ipconfig /flushdns",
   "desc": "Fixes sites that don't load after a DNS change.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Apply. It is done at once; reload the page that didn't open.",
+  "apply": true
  },
  {
   "id": "c83",
@@ -667,7 +738,8 @@
   "cmd": "ping -n 20 1.1.1.1",
   "desc": "20 pings to Cloudflare: latency and lost packets.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run. 0 % loss and steady times are good. Over 60 ms or any loss makes games lag."
  },
  {
   "id": "c84",
@@ -677,7 +749,8 @@
   "cmd": "tracert 1.1.1.1",
   "desc": "Every hop between you and the internet; shows where lag starts.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run. The first hop is your router. The line where the time jumps is where the lag starts."
  },
  {
   "id": "c85",
@@ -687,7 +760,8 @@
   "cmd": "nslookup google.com",
   "desc": "Which DNS server answers and what it returns.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c86",
@@ -697,7 +771,8 @@
   "cmd": "netstat -ano",
   "desc": "Every connection and listening port with its process ID.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c87",
@@ -707,7 +782,8 @@
   "cmd": "netsh wlan show interfaces",
   "desc": "Signal strength, channel and link speed.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c88",
@@ -717,7 +793,8 @@
   "cmd": "netsh wlan show profiles",
   "desc": "Every Wi-Fi network this PC remembers.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c89",
@@ -727,7 +804,8 @@
   "cmd": "Test-NetConnection google.com -Port 443",
   "desc": "Checks that a site is reachable over HTTPS.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c90",
@@ -737,7 +815,9 @@
   "cmd": "netsh winsock reset && netsh int ip reset",
   "desc": "Fixes broken internet after malware or VPN software. Restart afterwards.",
   "admin": true,
-  "confirm": true
+  "confirm": true,
+  "how": "Press Apply, then restart the PC. The full reset is on the Troubleshooter page.",
+  "apply": true
  },
  {
   "id": "c91",
@@ -747,7 +827,8 @@
   "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters",
   "desc": "Host name and TCP/IP options.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Only look here. The Network tweaks change these with an undo."
  },
  {
   "id": "c144",
@@ -757,7 +838,8 @@
   "cmd": "ms-settings:about",
   "desc": "Device name, specs and Windows edition.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Rename this PC is at the top. Copy puts your specs on the clipboard."
  },
  {
   "id": "c145",
@@ -767,7 +849,8 @@
   "cmd": "control /name Microsoft.AdministrativeTools",
   "desc": "Folder with every admin tool (Event Viewer, Services, …).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Double-click a tool to open it."
  },
  {
   "id": "c146",
@@ -777,7 +860,8 @@
   "cmd": "SystemPropertiesAdvanced",
   "desc": "Performance, user profiles, startup and recovery.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Each box has its own Settings button. Performance is the first one."
  },
  {
   "id": "c147",
@@ -787,7 +871,8 @@
   "cmd": "SystemPropertiesComputerName",
   "desc": "Change the computer name and workgroup.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Change, type the new name, OK, and restart."
  },
  {
   "id": "c148",
@@ -797,7 +882,8 @@
   "cmd": "timedate.cpl",
   "desc": "Classic date, time and time zone window.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Change date and time, or the Internet Time tab to set the clock from the internet."
  },
  {
   "id": "c149",
@@ -807,7 +893,8 @@
   "cmd": "intl.cpl",
   "desc": "Date, time and number formats.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Choose a format, press Apply."
  },
  {
   "id": "c150",
@@ -817,7 +904,8 @@
   "cmd": "ms-settings:activation",
   "desc": "Windows activation status and product key.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Activation state shows the status. Press Change next to Change product key to enter your own key, or Troubleshoot after new hardware."
  },
  {
   "id": "c151",
@@ -827,7 +915,8 @@
   "cmd": "charmap",
   "desc": "Find and copy special characters.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Click a character, Select, Copy, then paste it where you want."
  },
  {
   "id": "c152",
@@ -837,7 +926,8 @@
   "cmd": "Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, InstallDate, LastBootUpTime",
   "desc": "When Windows was installed and when the PC last started.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c153",
@@ -847,7 +937,8 @@
   "cmd": "cscript //nologo %windir%\\System32\\slmgr.vbs /xpr",
   "desc": "Whether Windows is permanently activated.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run. 'Permanently activated' means everything is fine."
  },
  {
   "id": "c154",
@@ -857,7 +948,8 @@
   "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment",
   "desc": "PATH and other variables for all users.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Easier in Environment variables. Don't delete Path."
  },
  {
   "id": "c161",
@@ -867,7 +959,8 @@
   "cmd": "ms-settings:personalization-start",
   "desc": "Layout, recommendations, folders next to Power.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch off recommendations. Folders chooses what stands next to Power."
  },
  {
   "id": "c162",
@@ -877,7 +970,8 @@
   "cmd": "ms-settings:themes",
   "desc": "Themes and desktop icon settings.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Click a theme to use it. Desktop icon settings is further down."
  },
  {
   "id": "c163",
@@ -887,7 +981,8 @@
   "cmd": "ms-settings:lockscreen",
   "desc": "Lock screen picture and status.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Choose Picture, and switch off fun facts and tips."
  },
  {
   "id": "c164",
@@ -897,7 +992,8 @@
   "cmd": "ms-settings:fonts",
   "desc": "Installed fonts; drop files here to install.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Drop a font file on the page to install it. Click a font to remove it."
  },
  {
   "id": "c165",
@@ -907,7 +1003,8 @@
   "cmd": "ms-settings:nightlight",
   "desc": "Warmer colours at night, schedule.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Turn on now, or switch on the schedule."
  },
  {
   "id": "c166",
@@ -917,7 +1014,8 @@
   "cmd": "ms-settings:multitasking",
   "desc": "Snap layouts, Alt+Tab, title-bar shake.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch Snap windows on or off, and choose what Alt+Tab shows."
  },
  {
   "id": "c167",
@@ -927,7 +1025,8 @@
   "cmd": "rundll32 shell32.dll,Control_RunDLL desk.cpl,,0",
   "desc": "Show This PC, Recycle Bin and others on the desktop.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Tick the icons you want, press Apply."
  },
  {
   "id": "c168",
@@ -937,7 +1036,8 @@
   "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
   "desc": "AppsUseLightTheme / SystemUsesLightTheme, transparency.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "0 is dark, 1 is light. Explorer shows it after a restart."
  },
  {
   "id": "c169",
@@ -947,7 +1047,8 @@
   "cmd": "rundll32 shell32.dll,Options_RunDLL 7",
   "desc": "Straight to hidden files, extensions and other view options.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Tick Show hidden files, untick Hide extensions, press Apply."
  },
  {
   "id": "c170",
@@ -957,7 +1058,8 @@
   "cmd": "control /name Microsoft.IndexingOptions",
   "desc": "Which folders Windows Search indexes; rebuild the index.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Modify chooses the folders. Advanced, Rebuild fixes a search that finds nothing."
  },
  {
   "id": "c171",
@@ -967,7 +1069,8 @@
   "cmd": "shell:downloads",
   "desc": "Your Downloads folder.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Sort by size or date and delete old installers."
  },
  {
   "id": "c172",
@@ -977,7 +1080,8 @@
   "cmd": "shell:recent",
   "desc": "Shortcuts to files you opened lately.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Delete shortcuts here to clean the list. The real files stay."
  },
  {
   "id": "c173",
@@ -987,7 +1091,8 @@
   "cmd": "shell:local appdata",
   "desc": "AppData\\Local: caches, game configs, browser profiles.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Find the app's folder. Close the app before you change anything in it."
  },
  {
   "id": "c174",
@@ -997,7 +1102,8 @@
   "cmd": "shell:common startup",
   "desc": "Programs here start for every user.",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Delete a shortcut to stop a program from starting for every user."
  },
  {
   "id": "c175",
@@ -1007,7 +1113,8 @@
   "cmd": "shell:recyclebinfolder",
   "desc": "Open the Recycle Bin.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Right-click a file and choose Restore to get it back."
  },
  {
   "id": "c176",
@@ -1017,7 +1124,8 @@
   "cmd": "ms-settings:savelocations",
   "desc": "Where new documents, music and apps are saved.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Choose another drive in the list and press Apply next to it."
  },
  {
   "id": "c180",
@@ -1027,7 +1135,8 @@
   "cmd": "ms-settings:recovery",
   "desc": "Reset this PC, advanced startup, go back.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Reset this PC, then Keep my files, reinstalls Windows. Advanced startup restarts into the repair menu."
  },
  {
   "id": "c181",
@@ -1037,7 +1146,8 @@
   "cmd": "ms-settings:otherusers",
   "desc": "Add or remove accounts on this PC.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Add account makes a new one. Click an account to change its type or remove it."
  },
  {
   "id": "c182",
@@ -1047,7 +1157,8 @@
   "cmd": "ms-settings:signinoptions-dynamiclock",
   "desc": "Lock the PC when your phone walks away.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Pair your phone in Bluetooth first, then tick Allow Windows to lock."
  },
  {
   "id": "c183",
@@ -1057,7 +1168,8 @@
   "cmd": "Get-WinEvent -FilterHashtable @{LogName='System'; Id=12,13,6008} -MaxEvents 20 | Format-Table TimeCreated, Id, Message -Wrap",
   "desc": "Recent starts (12), shutdowns (13) and unexpected shutdowns (6008).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c184",
@@ -1067,7 +1179,8 @@
   "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
   "desc": "Startup entries for your account.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Each value starts a program. Right-click, Delete to remove one. The Startup tweaks are easier."
  },
  {
   "id": "c185",
@@ -1077,7 +1190,8 @@
   "cmd": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
   "desc": "Startup entries for every account.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Each value starts a program. Right-click, Delete to remove one."
  },
  {
   "id": "c186",
@@ -1087,7 +1201,8 @@
   "cmd": "ms-settings:privacy-feedback",
   "desc": "How much diagnostic data is sent; delete it.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch optional diagnostic data off and press Delete under Delete diagnostic data."
  },
  {
   "id": "c187",
@@ -1097,7 +1212,8 @@
   "cmd": "ms-settings:privacy-general",
   "desc": "Advertising ID, tracking app launches, suggestions.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch everything off you don't want."
  },
  {
   "id": "c188",
@@ -1107,7 +1223,8 @@
   "cmd": "ms-settings:privacy-activityhistory",
   "desc": "Clear and stop activity history.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Untick Store my activity history and press Clear history."
  },
  {
   "id": "c189",
@@ -1117,7 +1234,8 @@
   "cmd": "ms-settings:privacy-speech",
   "desc": "Online speech recognition on or off.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch online speech recognition off."
  },
  {
   "id": "c190",
@@ -1127,7 +1245,8 @@
   "cmd": "ms-settings:privacy-appdiagnostics",
   "desc": "Which apps may read info about other apps.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch it off if no app needs it."
  },
  {
   "id": "c191",
@@ -1137,7 +1256,8 @@
   "cmd": "ms-settings:search-permissions",
   "desc": "SafeSearch, cloud search, search history.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Set SafeSearch, switch cloud search off, and clear the history."
  },
  {
   "id": "c192",
@@ -1147,7 +1267,8 @@
   "cmd": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore",
   "desc": "Per-app camera, microphone and location access, with last-used times.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Value is Allow or Deny per app. Easier in Privacy settings."
  },
  {
   "id": "c193",
@@ -1157,7 +1278,8 @@
   "cmd": "perfmon.msc",
   "desc": "Live counters and data collector sets.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Performance Monitor on the left, then the green plus to add a counter."
  },
  {
   "id": "c194",
@@ -1167,7 +1289,8 @@
   "cmd": "Get-CimInstance Win32_PhysicalMemory | Select-Object Manufacturer, PartNumber, @{n='GB';e={$_.Capacity/1GB}}, Speed, ConfiguredClockSpeed",
   "desc": "Each memory stick and the speed it runs at (shows if XMP/EXPO is on).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c195",
@@ -1177,7 +1300,8 @@
   "cmd": "Get-Counter '\\Processor(_Total)\\% Processor Time','\\Memory\\Available MBytes' -SampleInterval 1 -MaxSamples 10",
   "desc": "CPU use and free memory every second for 10 seconds.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c196",
@@ -1187,7 +1311,8 @@
   "cmd": "Get-CimInstance Win32_PageFileUsage | Select-Object Name, AllocatedBaseSize, CurrentUsage, PeakUsage",
   "desc": "Page file size and how much of it is used (MB).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c197",
@@ -1197,7 +1322,8 @@
   "cmd": "tasklist /svc",
   "desc": "Which services run inside every svchost.exe.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c198",
@@ -1207,7 +1333,8 @@
   "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
   "desc": "Page file and memory manager options.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Only look here. PagingFiles shows where the page file is."
  },
  {
   "id": "c199",
@@ -1217,7 +1344,8 @@
   "cmd": "ms-settings:gaming-gamebar",
   "desc": "Turn Xbox Game Bar and its shortcut on or off.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch off 'Open Game Bar with this button on a controller' if you don't use it."
  },
  {
   "id": "c200",
@@ -1227,7 +1355,8 @@
   "cmd": "ms-settings:gaming-gamedvr",
   "desc": "Background recording and capture quality.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch 'Record what happened' off: it costs FPS."
  },
  {
   "id": "c201",
@@ -1237,7 +1366,8 @@
   "cmd": "ms-settings:display",
   "desc": "Resolution, scale; Advanced display sets the refresh rate.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Advanced display, then choose the highest refresh rate your monitor has."
  },
  {
   "id": "c202",
@@ -1247,7 +1377,8 @@
   "cmd": "ms-settings:display-advancedgraphics-default",
   "desc": "HAGS, optimizations for windowed games, Auto HDR.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch Optimizations for windowed games and hardware-accelerated GPU scheduling on, then restart."
  },
  {
   "id": "c203",
@@ -1257,7 +1388,8 @@
   "cmd": "powercfg /getactivescheme",
   "desc": "Which power plan is in use right now.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c204",
@@ -1267,7 +1399,8 @@
   "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
   "desc": "HwSchMode (HAGS) and GPU timeout (TDR) values.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "HwSchMode: 2 is on, 1 is off. Restart after a change."
  },
  {
   "id": "c211",
@@ -1277,7 +1410,8 @@
   "cmd": "ms-settings:powersleep",
   "desc": "Screen-off and sleep timers, power mode.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Set the times for screen and sleep, and choose Best performance as power mode."
  },
  {
   "id": "c212",
@@ -1287,7 +1421,8 @@
   "cmd": "powercfg /a",
   "desc": "Which sleep modes this PC supports (S3, Modern Standby, hibernate).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c213",
@@ -1297,7 +1432,8 @@
   "cmd": "powercfg /devicequery wake_armed",
   "desc": "Mouse, keyboard or network card allowed to wake the PC.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c214",
@@ -1307,7 +1443,9 @@
   "cmd": "powercfg /hibernate off",
   "desc": "Deletes hiberfil.sys (frees several GB) and disables Fast Startup. Undo: powercfg /hibernate on.",
   "admin": true,
-  "confirm": true
+  "confirm": true,
+  "how": "Press Apply. It is done at once. Desktop PCs don't need hibernation; on a laptop keep it.",
+  "apply": true
  },
  {
   "id": "c215",
@@ -1317,7 +1455,8 @@
   "cmd": "ms-settings:mousetouchpad",
   "desc": "Pointer speed, scrolling, touchpad gestures.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Set the pointer speed. Additional mouse settings opens the classic window."
  },
  {
   "id": "c216",
@@ -1327,7 +1466,8 @@
   "cmd": "control keyboard",
   "desc": "Key repeat delay and repeat rate.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Set Repeat delay to Short and Repeat rate to Fast, press Apply."
  },
  {
   "id": "c217",
@@ -1337,7 +1477,8 @@
   "cmd": "ms-settings:easeofaccess-keyboard",
   "desc": "Turn off the Shift x5 sticky-keys pop-up.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch Sticky keys off, and its keyboard shortcut too."
  },
  {
   "id": "c218",
@@ -1347,7 +1488,8 @@
   "cmd": "ms-settings:typing",
   "desc": "Autocorrect, text suggestions, touch keyboard.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch autocorrect and suggestions on or off."
  },
  {
   "id": "c219",
@@ -1357,7 +1499,8 @@
   "cmd": "ms-settings:apps-volume",
   "desc": "Per-app volume and output device.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Move the slider of each app and choose its output device."
  },
  {
   "id": "c220",
@@ -1367,7 +1510,8 @@
   "cmd": "sndvol",
   "desc": "The old per-app volume window.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Move the slider of each app."
  },
  {
   "id": "c221",
@@ -1377,7 +1521,8 @@
   "cmd": "rundll32 shell32.dll,Control_RunDLL mmsys.cpl,,1",
   "desc": "Microphones: levels, boost, default device.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Right-click your microphone, Properties, Levels for the volume. Listen lets you hear yourself."
  },
  {
   "id": "c222",
@@ -1387,7 +1532,8 @@
   "cmd": "ms-settings:bluetooth",
   "desc": "Pair headsets, controllers and mice.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Add device, Bluetooth, and put the device in pairing mode."
  },
  {
   "id": "c223",
@@ -1397,7 +1543,8 @@
   "cmd": "Get-PnpDevice -Class Mouse, Keyboard -PresentOnly | Select-Object FriendlyName, Status",
   "desc": "Every connected mouse and keyboard.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c224",
@@ -1407,7 +1554,8 @@
   "cmd": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
   "desc": "Flags value controls the sticky-keys shortcut.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Flags 506 switches the Shift x5 shortcut off, 510 is the Windows value."
  },
  {
   "id": "c225",
@@ -1417,7 +1565,8 @@
   "cmd": "ms-settings:network-advancedsettings",
   "desc": "Adapters, data usage, network reset.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Click an adapter to disable it or see its details. Network reset is at the bottom."
  },
  {
   "id": "c226",
@@ -1427,7 +1576,8 @@
   "cmd": "control /name Microsoft.NetworkAndSharingCenter",
   "desc": "Classic network overview and sharing options.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Change adapter settings on the left opens your adapters."
  },
  {
   "id": "c227",
@@ -1437,7 +1587,8 @@
   "cmd": "ms-settings:network-proxy",
   "desc": "Check that no unexpected proxy is set.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "'Use a proxy server' should be off, unless you set one yourself."
  },
  {
   "id": "c228",
@@ -1447,7 +1598,8 @@
   "cmd": "ms-settings:network-vpn",
   "desc": "Built-in VPN connections.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Add VPN and fill in what your provider gave you."
  },
  {
   "id": "c229",
@@ -1457,7 +1609,8 @@
   "cmd": "ms-settings:network-mobilehotspot",
   "desc": "Share this PC's internet.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Edit to set a name and password, then switch it on."
  },
  {
   "id": "c230",
@@ -1467,7 +1620,8 @@
   "cmd": "notepad %windir%\\System32\\drivers\\etc\\hosts",
   "desc": "Block or redirect sites by name.",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Add a line like  0.0.0.0 example.com  to block a site. To save it, Notepad must run as administrator."
  },
  {
   "id": "c231",
@@ -1477,7 +1631,8 @@
   "cmd": "Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, LinkSpeed, MacAddress",
   "desc": "Every adapter with its connection speed.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c232",
@@ -1487,7 +1642,8 @@
   "cmd": "Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object ServerAddresses | Select-Object InterfaceAlias, ServerAddresses",
   "desc": "Which DNS servers each adapter uses.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c233",
@@ -1496,8 +1652,9 @@
   "name": "DNS cache contents",
   "cmd": "ipconfig /displaydns",
   "desc": "Names this PC has looked up recently.",
-  "admin": false,
-  "confirm": false
+  "admin": true,
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c234",
@@ -1507,7 +1664,8 @@
   "cmd": "pathping -n 1.1.1.1",
   "desc": "Like tracert, but measures loss at every hop. Takes about 5 minutes.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and wait about 5 minutes. Loss that starts at a hop and stays is where the problem is."
  },
  {
   "id": "c235",
@@ -1517,7 +1675,8 @@
   "cmd": "netsh interface ipv4 show subinterfaces",
   "desc": "Packet size (MTU) and traffic per adapter.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c236",
@@ -1527,7 +1686,8 @@
   "cmd": "getmac /v",
   "desc": "Hardware address of every adapter.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  },
  {
   "id": "c237",
@@ -1537,7 +1697,8 @@
   "cmd": "netsh wlan show wlanreport && start \"\" \"%ProgramData%\\Microsoft\\Windows\\WlanReport\\wlan-report-latest.html\"",
   "desc": "3 days of Wi-Fi disconnects and errors as a web page.",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run. The report opens in your browser; red marks are disconnects."
  },
  {
   "id": "c238",
@@ -1547,7 +1708,9 @@
   "cmd": "ipconfig /release && ipconfig /renew",
   "desc": "Gets a fresh address from the router. Internet drops for a few seconds.",
   "admin": false,
-  "confirm": true
+  "confirm": true,
+  "how": "Press Apply. The internet is gone for a few seconds, then comes back.",
+  "apply": true
  },
  {
   "id": "c239",
@@ -1557,7 +1720,8 @@
   "cmd": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces",
   "desc": "One key per adapter (where Nagle tweaks go).",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Each key is one adapter; DhcpIPAddress shows which."
  },
  {
   "id": "c287",
@@ -1567,7 +1731,8 @@
   "cmd": "ms-settings:clipboard",
   "desc": "Turn on Win+V clipboard history and sync.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch it on, then press Win+V to paste older copies."
  },
  {
   "id": "c288",
@@ -1577,7 +1742,8 @@
   "cmd": "ms-settings:printers",
   "desc": "Add, remove and set the default printer.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Add device. Click a printer to make it the default or remove it."
  },
  {
   "id": "c289",
@@ -1587,7 +1753,9 @@
   "cmd": "w32tm /resync",
   "desc": "Fixes a clock that is off (needs the Windows Time service running).",
   "admin": true,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Apply. If it says the service has not been started, start Windows Time in Services first.",
+  "apply": true
  },
  {
   "id": "c291",
@@ -1597,7 +1765,8 @@
   "cmd": "ms-settings:autoplay",
   "desc": "What happens when you plug in a USB stick or phone.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch AutoPlay off, or choose what happens for USB sticks."
  },
  {
   "id": "c292",
@@ -1607,7 +1776,8 @@
   "cmd": "ms-settings:sound-devices",
   "desc": "Enable, disable and rename audio devices.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Click a device to rename it, or press Don't allow to disable it."
  },
  {
   "id": "c293",
@@ -1617,7 +1787,8 @@
   "cmd": "ms-settings:easeofaccess-visualeffects",
   "desc": "Turn off animations and transparency for a snappier feel.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch Animation effects and Transparency effects off."
  },
  {
   "id": "c294",
@@ -1627,7 +1798,8 @@
   "cmd": "ms-settings:privacy-speechtyping",
   "desc": "Stop sending typing and handwriting data.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Switch it off to stop sending typing data."
  },
  {
   "id": "c297",
@@ -1637,6 +1809,7 @@
   "cmd": "netsh int tcp show global",
   "desc": "Receive window auto-tuning, RSS and other TCP options.",
   "admin": false,
-  "confirm": false
+  "confirm": false,
+  "how": "Press Run and read the result. It only looks, nothing changes. Close the window when you are done."
  }
 ]

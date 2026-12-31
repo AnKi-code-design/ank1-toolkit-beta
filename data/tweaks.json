@@ -408,7 +408,7 @@
    "cat": "Performance",
    "grp": "Scheduler",
    "name": "Multimedia scheduler for games",
-   "desc": "No network throttling, no reserved background CPU, high GPU and CPU priority for games.",
+   "desc": "No network throttling, no reserved background CPU, high CPU priority for games.",
    "risk": "safe",
    "rec": true,
    "reboot": false,
@@ -437,14 +437,6 @@
      "k": "reg",
      "h": "HKLM",
      "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
-     "n": "GPU Priority",
-     "t": 4,
-     "v": 8
-    },
-    {
-     "k": "reg",
-     "h": "HKLM",
-     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
      "n": "Priority",
      "t": 4,
      "v": 6
@@ -454,14 +446,6 @@
      "h": "HKLM",
      "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
      "n": "Scheduling Category",
-     "t": 1,
-     "v": "High"
-    },
-    {
-     "k": "reg",
-     "h": "HKLM",
-     "p": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
-     "n": "SFIO Priority",
      "t": 1,
      "v": "High"
     }

@@ -90,6 +90,10 @@ pub fn call(ctx: &Ctx, name: &str, args: &[Value]) -> Value {
             .ok()
             .map(|t| json::parse(t.trim_start_matches('\u{feff}')))
             .unwrap_or(Value::Null),
+        // ---------------- Windows activation (System page; activation.rs)
+        "act_status" => crate::activation::status(),
+        "act_key" => crate::activation::enter(&s(args, 0)),
+        "act_settings" => crate::activation::settings(),
         // ---------------- Running now (System page): live programs, End task
         "procs" => crate::procs::list(),
         "procs_icons" => crate::procs::icons(&arr(args, 0).iter().filter_map(|v| v.as_str().map(String::from)).collect::<Vec<_>>()),
