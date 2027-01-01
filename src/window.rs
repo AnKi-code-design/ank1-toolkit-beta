@@ -76,6 +76,7 @@ pub fn run(mini: bool, args: &[String]) {
     }
     center(&window);
     dark_background(&window);
+    round_corners(&window);
 
     // Fallback: reveal the window after 3 s even if the page never signals readiness.
     let show_proxy = proxy.clone();
@@ -413,6 +414,19 @@ fn dark_background(window: &tao::window::Window) {
         let brush = CreateSolidBrush(COLORREF(0x0014_1211)); // RGB(17, 18, 20) as 0x00BBGGRR
         SetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND, brush.0 as isize);
         let _ = InvalidateRect(hwnd, None, true);
+    }
+}
+
+/// Round window corners with a fine outline, drawn by Windows 11 itself (square again when maximised). Windows 10 ignores it.
+fn round_corners(window: &tao::window::Window) {
+    use tao::platform::windows::WindowExtWindows;
+    use windows::Win32::Foundation::{COLORREF, HWND};
+    use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMWA_BORDER_COLOR, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND};
+    let hwnd = HWND(window.hwnd() as _);
+    let line = COLORREF(0x003a_3330); // RGB(48, 51, 58) as 0x00BBGGRR
+    unsafe {
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &DWMWCP_ROUND as *const _ as *const _, 4);
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &line as *const _ as *const _, 4);
     }
 }
 

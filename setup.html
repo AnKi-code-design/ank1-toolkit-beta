@@ -7,7 +7,7 @@
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden}[hidden]{display:none!important}
 body{background:var(--bg);color:var(--txt);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
 button{font:inherit;color:inherit}
-.win{height:100%;display:flex;flex-direction:column;border:1px solid #23252b}
+.win{height:100%;display:flex;flex-direction:column}
 .top{height:44px;flex:none;display:flex;align-items:center;padding:0 16px;gap:10px}
 .top .sp{flex:1;height:100%}
 .wc{display:flex;gap:8px}.wc button{position:relative;width:12px;height:12px;border:0;border-radius:50%;background:var(--warn);cursor:pointer;display:grid;place-items:center}
@@ -20,12 +20,12 @@ main{flex:1;display:grid;grid-template-columns:236px 1fr;min-height:0;padding:0 
 .view{align-self:center;margin-top:-18px;min-width:0}
 .view>*{animation:up .62s var(--glide) both}.view>:nth-child(2){animation-delay:.06s}.view>:nth-child(3){animation-delay:.12s}.view>:nth-child(4){animation-delay:.18s}.view>:nth-child(5){animation-delay:.24s}
 @keyframes up{from{opacity:0;transform:translateY(16px)}}
-.chip{display:inline-block;font-size:12px;font-weight:600;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 45%,var(--line));background:color-mix(in srgb,var(--pc) 9%,var(--surf));border-radius:7px;padding:3px 10px}
+.chip{display:inline-block;font-size:12px;font-weight:600;color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 45%,var(--line));background:color-mix(in srgb,var(--pc) 9%,var(--surf));border-radius:999px;padding:3px 12px}
 h1{font-size:31px;line-height:1.15;font-weight:650;letter-spacing:-.02em;margin:14px 0 10px;text-wrap:balance}
 p{color:var(--mut);max-width:44ch}p b{color:var(--txt);font-weight:600}
 .path{margin-top:16px;font:12px/1.5 var(--mono);color:var(--dim);overflow-wrap:anywhere;user-select:text}
 .row{display:flex;align-items:center;gap:14px;margin-top:24px}
-.btn{position:relative;overflow:clip;border:1px solid var(--line2);background:var(--surf);border-radius:10px;padding:10px 22px;font-weight:600;cursor:pointer;transition:background .28s var(--e),border-color .28s var(--e),transform .12s var(--e)}
+.btn{position:relative;overflow:clip;border:1px solid var(--line2);background:var(--surf);border-radius:999px;padding:10px 24px;font-weight:600;cursor:pointer;transition:background .28s var(--e),border-color .28s var(--e),transform .36s var(--spring)}
 .btn:hover{border-color:#454952}.btn:active{transform:scale(.96)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#0d1017}.btn.pri:hover{background:#93b4f8;border-color:#93b4f8}
 .btn.red{background:var(--bad);border-color:var(--bad);color:#1a0d0b}.btn:disabled{opacity:.5;cursor:default;transform:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
@@ -35,7 +35,8 @@ li i{width:18px;height:18px;flex:none;border-radius:50%;border:1.5px solid var(-
 li svg{width:10px;height:10px;fill:none;stroke:#0f1408;stroke-width:2;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .5s var(--e) .1s}
 li.now{color:var(--txt)}li.now i{border-color:var(--acc);border-right-color:transparent;animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
 li.ok{color:var(--mut)}li.ok i{background:var(--ok);border-color:var(--ok)}li.ok svg{stroke-dashoffset:0}
-.chk{display:flex;gap:11px;align-items:flex-start;margin-top:18px;color:var(--mut);font-size:13px;cursor:pointer;max-width:44ch}.chk input{accent-color:var(--bad);width:16px;height:16px;margin-top:2px;flex:none}
+.chk{display:flex;gap:11px;align-items:flex-start;margin-top:18px;color:var(--mut);font-size:13px;cursor:pointer;max-width:44ch}.chk input{-webkit-appearance:none;appearance:none;width:17px;height:17px;margin-top:2px;flex:none;border:1px solid var(--line2);border-radius:5.5px;background:var(--surf) center/0 0 no-repeat;cursor:pointer;transition:background-color .2s,border-color .2s,background-size .32s var(--spring)}
+.chk input:checked{background-color:var(--bad);border-color:var(--bad);background-size:13px 13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a0d0b' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.3 4.3L18.5 8'/%3E%3C/svg%3E")}
 #dial{display:block;width:100%;height:64px;flex:none}
 /* the window itself: the page grows or shrinks a little while window.rs fades the whole window */
 html[data-win=open] .win{animation:wopen .42s var(--spring) both!important}

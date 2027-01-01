@@ -408,9 +408,7 @@ h1 .hi{display:none}
 .spec .sh .i{color:var(--dim)!important}
 .appico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-weight:600;flex:none;background:rgba(255,255,255,.06);color:var(--mut)}
 .aimg{width:30px;height:30px;border-radius:7px;flex:none;object-fit:contain;padding:3px;background:rgba(255,255,255,.05)}
-/* ===== v5.3: instant interface ===== */
-/* Every hover, highlight, toggle and page change happens in the same frame as the click. */
-*,*::before,*::after{transition:none!important}
+/* ===== v5.3: a click answers in the same frame; only colours and shapes move softly after it ===== */
 .app,.page,.page.in,.row,.spec,.stat,.qb,.card,.toast,.toast.out,.mb,#modal.show,.lb div,.lg div,.warnb{animation:none!important}
 /* busy indicators (.prog, .skel) keep their animation so you can see work is happening */
 /* ===== v5.9.2: no backdrop blur ===== */
@@ -615,6 +613,101 @@ body.pwopen .pwbtn kbd{display:none}
  .page .list,.page .note,.page .tile,.spec,.toast{corner-shape:squircle;border-radius:17px}
  .mb{corner-shape:squircle;border-radius:24px}}
 @media (prefers-reduced-motion:reduce){.sw,.sw::after,.toast,.toast.out,#modal,#modal.show,#modal .mb,#modal.show .mb,.pwp,body.pwopen .pwp,.log,.lh svg{transition:none!important}.st.wait{animation:none}html[data-win] .app{animation:none!important}}
+/* ===================================================== rounded, soft macOS look (8.6): same colours.
+   One corner scale, inner = outer minus the gap: panels 18, cards 16, small boxes 10, controls are capsules. Solid
+   surfaces only: a blurred background flashes black with some graphics drivers. */
+:root{--r-panel:18px;--r-card:16px;--r-box:10px;--knob:0 1px 3px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.12);--hov:.2s cubic-bezier(.25,.1,.25,1)}
+.app{border:0;background:var(--bg)}
+.top,.top .drag{background:transparent;border:0}.adm{white-space:nowrap;flex:none}
+/* the sidebar and the bars float on the window instead of being cut into it */
+.body{gap:0}
+.side{width:248px;margin:0 0 10px 10px;border:1px solid var(--line);border-radius:var(--r-panel);padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.side .navs{margin:0 -8px;padding:0 0 8px 8px}.side .navs::-webkit-scrollbar{width:8px}.side .navs::-webkit-scrollbar-thumb{border-width:2px;background-color:transparent}.side .navs:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--txt) 18%,transparent)}
+.side .ni{height:31px;min-height:31px;padding:0 10px;border-radius:10px;transition:color var(--hov),background var(--hov)}
+.side .ni:hover:not(.cur){background:color-mix(in srgb,var(--txt) 5%,transparent)}
+.side .ni.cur{background:transparent}
+.side .ind{display:block;height:31px;border-radius:10px;background:color-mix(in srgb,var(--txt) 11%,transparent);transition:transform .42s var(--spring),opacity .2s!important}
+.side .ind::before{display:none}
+.side .lbl{padding:14px 10px 4px}
+.sfoot{margin:0 -8px -8px;padding:8px;border-radius:0 0 var(--r-panel) var(--r-panel)}
+.sfoot .sb{border-radius:10px;padding:0 10px;transition:background var(--hov),color var(--hov),transform .3s var(--spring)}
+.sfoot .hw{margin:8px 10px 4px}
+main>.act{height:54px;margin:0 14px 8px 12px;padding:0 10px 0 20px;border:1px solid var(--line);border-radius:27px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+main>.act .prog{left:24px;right:24px;top:0;border-radius:2px}
+.log{margin:0 14px 10px 12px;border:1px solid var(--line);border-radius:15px}
+.log .lh{padding:0 16px 0 20px;height:28px}.log .lb{padding:0 16px 10px 20px}
+.lh:hover{color:var(--mut)}
+/* what scrolls fades out above the bars, without a hard edge */
+.scroll::after{content:"";position:sticky;bottom:0;display:block;height:20px;margin-top:-20px;background:linear-gradient(transparent,var(--bg));pointer-events:none;z-index:3}
+.page{padding:22px 34px 40px}
+.pwp{background:var(--bg)}.pwgrip{background:var(--bg);border-left:0}
+.pwph button{border-radius:50%}
+/* cards */
+.page .list,.page .note,.page .tile,.page .tbl,.list,.tbl,.spec,.tile,.note,.dcard,.mt,.ijob,.avc,.ct,.skel,.lo{border-radius:var(--r-card)}
+.spec,.mt,.tile,.dcard,.avc{box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.gopt{border-radius:12px;transition:background var(--hov),border-color var(--hov)}
+.cmdr code,.mb .inp,.pscode,.frm input[type=text],.frm input[type=password],.frm textarea{border-radius:var(--r-box)!important}
+.row,.tr,.cmdr,.prow,.ntr,.dnr,.pscr{transition:background var(--hov)}
+.row.sel::before{display:none}
+.appico,.aimg,.pico{border-radius:9px}
+/* words and numbers in the system font; the typewriter font stays for paths, commands and the log */
+.mtt,.sh,.sh2,.phead,.dnh,.dk{font-family:inherit;font-size:12px;letter-spacing:0;text-transform:none}
+.mv b,.tile b,.slt b,.slr,.cnt b,.core,.kv dd,.rk,.tag,.st,.pcpu,.pmem,.scp,.sz,.md,.tr .cn,.ntr .cn,.dnr .cn,.dc span,.rsn .pt,.meta b,.selc,.num{font-family:inherit;font-variant-numeric:tabular-nums}
+.mv b{font-size:23px}.slr{font-size:11.5px}.kv dd{font-size:12.5px}.core{font-size:11.5px}
+/* controls: capsules that answer the press and spring back */
+.btn,.pwbtn,.tundo,.chip2{border-radius:999px;transition:background var(--hov),border-color var(--hov),color var(--hov),opacity var(--hov),transform .36s var(--spring)}
+.btn{padding:0 16px}.btn.sm{padding:0 13px}.pwbtn{height:30px;padding:0 13px}
+.ibtn{border-radius:50%;transition:background var(--hov),color var(--hov),transform .36s var(--spring)}
+.btn:active:not(:disabled),.pwbtn:active,.tundo:active,.chip2:active,.ibtn:active,.sfoot .sb:active{transform:scale(.95);transition:transform .09s ease-out}
+.top .search input,.search input,.fbox input,.dsel,.num{border-radius:999px;transition:border-color var(--hov),box-shadow var(--hov),background var(--hov)}
+.num{padding:0 14px}.dtabs,.seg{width:fit-content;max-width:100%}.dsel{padding:0 12px}
+.bigsearch input{border-radius:23px;transition:border-color var(--hov),box-shadow var(--hov)}
+.search input:focus,.fbox input:focus,.bigsearch input:focus,.dsel:focus,.num:focus,.mb .inp:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}
+.btn:focus-visible,.pwbtn:focus-visible,.ibtn:focus-visible,.seg button:focus-visible{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent)}
+.search kbd{border-radius:6px;right:10px}
+.seg{border-radius:999px;padding:3px;overflow:visible}
+.seg button{border-radius:999px;padding:4px 14px;transition:background var(--hov),color var(--hov)}
+.seg button+button{border-left:0}
+.seg button:hover:not(.on){color:var(--txt)}
+.tag,.kb,.beta,.plan,.page .tag{border-radius:999px}.tag{padding:1px 8px}.kb{padding:3px 0}
+/* the macOS switch: a wide track, a round knob with a soft shadow that stretches while it is pressed */
+.sw{width:38px;height:22px;border-radius:11px}
+.sw::after{left:2px;top:2px;width:18px;height:18px;border-radius:9px;box-shadow:var(--knob);transition:transform .4s var(--spring),width .22s var(--glide),background .22s!important}
+.row.sel .sw::after,.row.on .sw::after,.gopt.on .sw::after,.row.ap .sw::after{transform:translateX(16px)}
+.row.ap.sel .sw::after{transform:none}
+.row:active .sw::after,.gopt:active .sw::after{width:22px}
+.row.sel:active .sw::after,.row.on:active .sw::after,.gopt.on:active .sw::after,.row.ap:active .sw::after{transform:translateX(12px)}
+.row.ap.sel:active .sw::after{transform:none}
+/* slider: thin track filled up to a round knob (--v is set by fills()) */
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:none}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--v,50%),color-mix(in srgb,var(--txt) 14%,transparent) var(--v,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:#e9e9e7;box-shadow:var(--knob);transition:scale .3s var(--spring)}
+input[type=range]:active::-webkit-slider-thumb{scale:1.12}
+input[type=range]:focus-visible{outline:0}input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:var(--knob),0 0 0 4px color-mix(in srgb,var(--acc) 40%,transparent)}
+/* tick boxes and round choices */
+input[type=checkbox],input[type=radio]{-webkit-appearance:none;appearance:none;flex:none;width:17px;height:17px;margin:0;border:1px solid var(--line2);border-radius:5.5px;background:var(--surf2);cursor:pointer;
+  background-position:center;background-size:0 0;background-repeat:no-repeat;transition:background-color var(--hov),border-color var(--hov),background-size .32s var(--spring)}
+input[type=radio]{border-radius:50%}
+input[type=checkbox]:checked,input[type=radio]:checked{background-color:var(--c);border-color:var(--c);background-size:13px 13px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230d1424' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.3 4.3L18.5 8'/%3E%3C/svg%3E")}
+input[type=radio]:checked{background-image:radial-gradient(circle,#0d1424 42%,transparent 46%)}
+input[type=checkbox]:disabled,input[type=radio]:disabled{opacity:.4;cursor:default}
+/* bars */
+.bar,.meter,.pbar,.cb{height:6px;border-radius:3px}.bar i,.meter i,.pbar em,.cb i{border-radius:3px;transition:width .6s var(--glide)}
+.bar.indet i,.meter.run i{transition:none}
+/* dialogs, notifications, the activation screen */
+.mb{border-radius:22px;padding:24px 26px}.mr .btn{height:34px}
+.toast{border-radius:18px;padding:12px 16px}.toast::before{left:8px;top:12px;bottom:12px;width:3px}.toast{padding-left:22px}
+#toasts{bottom:114px}
+#lic{inset:50px 0 0 0}#lic .lbox{border-radius:22px;padding:28px 30px}
+@supports (corner-shape:squircle){
+ .btn,.pwbtn,.tundo,.search input,.fbox input,.seg,.seg button{corner-shape:round}
+ .side .ni,.side .ind,.sfoot .sb{corner-shape:squircle;border-radius:14px}
+ .page .list,.page .note,.page .tile,.page .tbl,.list,.tbl,.spec,.tile,.note,.dcard,.mt,.ijob,.avc{corner-shape:squircle;border-radius:22px}
+ .aimg,.appico,.pico{corner-shape:squircle;border-radius:13px}
+ .toast{corner-shape:squircle;border-radius:24px}.mb,#lic .lbox{corner-shape:squircle;border-radius:32px}}
+@media (max-width:1180px){body.pwopen .side{width:200px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -796,10 +889,14 @@ function turn(draw){if(!document.startViewTransition||calm())return draw();let d
   const t=document.startViewTransition(once);t.ready.catch(()=>{});t.finished.catch(()=>{});setTimeout(once,120)}
 
 /* ---------- views */
+/* how far each slider is filled */
+function fill(r){const a=+r.min||0,b=r.max===""?100:+r.max;r.style.setProperty("--v",(b>a?(r.value-a)/(b-a)*100:0)+"%")}
+function fills(){document.querySelectorAll("input[type=range]").forEach(fill)}
+document.addEventListener("input",e=>{if(e.target.type==="range")fill(e.target)},true);
 function render(anim){const p=$("page");q?renderSearch():cur==="Owner"&&OWN?renderOwner():cur==="Admin"&&ADM?renderAdmin():cur==="From Ank1"?renderPosts():cur==="Pinwheel AI"?renderPinwheel():cur==="Selected"?renderSelected():cur==="Overview"?renderOverview():cur==="System"?renderSystem():TOOLS.includes(cur)?renderTool():renderCat();
   $("act").style.display=(!q&&(TOOLS.includes(cur)||cur==="Pinwheel AI"||cur==="Owner"||cur==="Admin"||cur==="From Ank1"||(cur==="System"&&sysTab==="run")))?"none":"";
   p.classList.toggle("stale",!q&&Object.keys(TOOLPAGE).some(k=>STALE[k]&&TOOLPAGE[k]===cur&&(k!=="drivers"||drvTab!=="install")));
-  if(anim){p.classList.remove("in");void p.offsetWidth;p.classList.add("in")}upd()}
+  if(anim){p.classList.remove("in");void p.offsetWidth;p.classList.add("in")}fills();upd()}
 
 /* ---------- system page */
 let SYS=null, sysLoading=false;
