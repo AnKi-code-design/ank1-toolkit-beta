@@ -86,14 +86,23 @@ pub fn gpu_keys(vendor: &str) -> Vec<String> {
             out.push(key);
         } else if vendor == "amd" && (p.contains("advanced micro devices") || p.starts_with("ati") || p == "amd") {
             out.push(key);
+        } else if vendor == "intel" && p.contains("intel") {
+            out.push(key);
         }
     }
     out
 }
 
+/// For a "bit" operation the driver's value is a set of switches: the value now, and with this one turned on.
+/// None when the driver has no such value, then there is nothing to change.
+fn bits(key: &str, op: &Value) -> Option<(i64, i64)> {
+    let (ex, _, v) = win::reg_get("HKLM", key, &op.s("n"));
+    ex.then(|| (json::to_long(&v), json::to_long(&v) | op.long("v")))
+}
+
 pub fn gpu_names() -> Value {
     let mut r = Map::new();
-    for v in ["nvidia", "amd"] {
+    for v in ["nvidia", "amd", "intel"] {
         let names: Vec<Value> = gpu_keys(v)
             .iter()
             .filter_map(|k| {
@@ -137,10 +146,13 @@ pub fn status(tw: &Value) -> Option<bool> {
             ),
             "gpu" => {
                 let keys = gpu_keys(&op.s("vendor"));
-                if keys.is_empty() {
+                if keys.is_empty() || (op.b("bit") && keys.iter().all(|p| bits(p, &op).is_none())) {
                     None
                 } else {
-                    Some(keys.iter().all(|p| win::reg_is("HKLM", p, &op.s("n"), op.long("t"), op.g("v"))))
+                    Some(keys.iter().all(|p| match op.b("bit") {
+                        true => bits(p, &op).is_none_or(|(now, want)| now == want),
+                        false => win::reg_is("HKLM", p, &op.s("n"), op.long("t"), op.g("v")),
+                    }))
                 }
             }
             "svc" => win::svc_start(&op.s("n")).map(|s| s == 4),
@@ -191,7 +203,11 @@ pub fn apply(tw: &Value, log: Log) -> Option<bool> {
             "reg" => rset(&mut rec, &op.s("h"), &op.s("p"), &op.s("n"), op.long("t"), op.g("v")),
             "gpu" => {
                 for p in gpu_keys(&op.s("vendor")) {
-                    rset(&mut rec, "HKLM", &p, &op.s("n"), op.long("t"), op.g("v"));
+                    if !op.b("bit") {
+                        rset(&mut rec, "HKLM", &p, &op.s("n"), op.long("t"), op.g("v"));
+                    } else if let Some((_, want)) = bits(&p, &op) {
+                        rset(&mut rec, "HKLM", &p, &op.s("n"), op.long("t"), &json!(want));
+                    }
                 }
             }
             "svc" => {
@@ -423,4 +439,18 @@ pub fn saved_statuses() -> Option<HashMap<String, Option<bool>>> {
             .map(|(k, v)| (k.clone(), if let Value::Bool(b) = v { Some(*b) } else { None }))
             .collect(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A "bit" operation adds its switch to what the driver already has, and leaves a missing value alone.
+    #[test]
+    fn bit_operations_keep_the_other_switches() {
+        let key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+        let (now, want) = bits(key, &json!({ "n": "CurrentMajorVersionNumber", "v": 16 })).unwrap();
+        assert_eq!((now, want), (10, 26));
+        assert!(bits(key, &json!({ "n": "Ank1NoSuchValue", "v": 16 })).is_none());
+    }
 }

@@ -456,8 +456,6 @@ body{background:var(--bg)}
 #modal{background:rgba(8,9,10,.8)}
 .plan{margin-left:7px;white-space:nowrap;flex:none;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid var(--line2);color:var(--txt);background:var(--surf2)}
 .plan.pro{border-color:var(--acc);color:var(--acc)}
-.planc{display:none;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 11px;border:1px solid color-mix(in srgb,var(--pc) 45%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--pc) 9%,var(--surf));color:var(--txt);font:inherit;text-align:left;cursor:pointer}
-.planc.on{display:flex}.planc:hover{border-color:var(--pc)}.planc .i{color:var(--pc);flex:none}.planc small{display:block;color:var(--mut);font-size:11px;line-height:1.3}.planc b{font-size:13px;font-weight:600;line-height:1.3}
 /* scrollbars like the website: a slim rounded thumb, no arrow buttons */
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -648,7 +646,6 @@ body.pwopen .pwbtn kbd{display:none}
         <button class="sb" onclick="doRestore()"><svg class="i"><use href="#i-history"/></svg>Create restore point</button>
         <button class="sb" onclick="pickRec()"><svg class="i"><use href="#i-listcheck"/></svg>Select recommended</button>
         <button class="sb" onclick="clearSel()"><svg class="i"><use href="#i-x"/></svg>Clear selection<span class="selc" id="selc" style="display:none"></span></button>
-        <button class="planc" id="planc" onclick="planInfo()" title="What your plan has"></button>
         <div class="hw" id="hw"></div>
       </div>
     </aside>
@@ -742,10 +739,10 @@ const api=()=>window.pywebview.api, $=id=>document.getElementById(id);
           const done=()=>{delete el.dataset.busy;el.removeAttribute("aria-busy")};r.then(done,done)}
         return r})}})})();
 const ICON={"From Ank1":"download","Admin":"lock","Owner":"lock","Overview":"grid","System":"monitor","General Configuration":"sliders","Interface Tweaks":"layout","Performance":"gauge","Network":"globe",
-  "NVIDIA":"chip","AMD":"chip","Advanced Configuration":"wrench","Security":"lock","Cleanup":"trash","Troubleshooting":"buoy"};
+  "NVIDIA":"chip","AMD":"chip","Intel":"chip","Advanced Configuration":"wrench","Security":"lock","Cleanup":"trash","Troubleshooting":"buoy"};
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const COL={"From Ank1":"#9ece6a","Admin":"#e0af68","Owner":"#e0af68","Overview":"#7aa2f7","System":"#bb9af7","General Configuration":"#7aa2f7","Interface Tweaks":"#c099ff","Performance":"#ff9e64",
-  "Network":"#4fd6be","NVIDIA":"#8cc63f","AMD":"#f7768e","Advanced Configuration":"#e0af68","Security":"#f7768e","Cleanup":"#9ece6a","Troubleshooting":"#7dcfff"};
+  "Network":"#4fd6be","NVIDIA":"#8cc63f","AMD":"#f7768e","Intel":"#5aa9e6","Advanced Configuration":"#e0af68","Security":"#f7768e","Cleanup":"#9ece6a","Troubleshooting":"#7dcfff"};
 const SPECCOL={cpu:"#ff9e64",ram:"#4fd6be",chip:"#8cc63f",board:"#e0af68",disk:"#7dcfff",monitor:"#bb9af7",globe:"#7aa2f7",win:"#7aa2f7",plug:"#c099ff"};
 function setColor(c){document.documentElement.style.setProperty("--c",COL[c]||"#7aa2f7")}
 const TOOLS=[];
@@ -759,7 +756,7 @@ function toolNav(add,nav){const head=t=>{const l=document.createElement("div");l
 Object.assign(ICON,{"BIOS Tweaks":"board","Antivirus":"shield","Troubleshooter":"wrench","File Scanner":"file","Bootable USB":"usb","ISO Debloater":"slim","Windows Update":"refresh","File Explorer":"folder","Notifications":"bell","Boot & Sign-in":"login","Gaming":"gamepad","Storage":"disk","Browsers":"browser","Privacy":"eye","Power":"battery","Input & Audio":"mouse","Drivers":"drv","Network Test":"pulse","DNS Benchmark":"globe","Game Optimizations":"gamepad","CPU Tuning":"cpu","Display":"screen","Install Apps":"download","Overclock":"bolt","Startup":"power","Uninstaller":"box","File Search":"search","Device Cleanup":"plugx"});
 Object.assign(COL,{"BIOS Tweaks":"#eed49f","Antivirus":"#9ece6a","Troubleshooter":"#7dcfff","File Scanner":"#8cbf91","Bootable USB":"#f5a97f","ISO Debloater":"#ee99a0","Windows Update":"#8aadf4","File Explorer":"#eed49f","Notifications":"#f5a97f","Boot & Sign-in":"#c6a0f6","Gaming":"#a6da95","Storage":"#7dc4e4","Browsers":"#f0c6c6","Privacy":"#91d7e3","Power":"#eed49f","Input & Audio":"#f5bde6","Drivers":"#b7bdf8","Network Test":"#8bd5ca","DNS Benchmark":"#7aa2f7","Game Optimizations":"#a6da95","CPU Tuning":"#f5a97f","Display":"#73daca","Install Apps":"#8aadf4","Overclock":"#ff7a59","Startup":"#ff9e64","Uninstaller":"#f7768e","File Search":"#7dcfff","Device Cleanup":"#9ece6a"});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let S={tweaks:[],cats:[],info:{},gpus:{nvidia:[],amd:[]},admin:false}, sel=new Set(), cur="Overview", filt="all", q="", busy=false;
+let S={tweaks:[],cats:[],info:{},gpus:{nvidia:[],amd:[],intel:[]},admin:false}, sel=new Set(), cur="Overview", filt="all", q="", busy=false;
 
 /* ---------- feedback */
 function toast(m,k="",ms=3200){const t=document.createElement("div"),x=document.createElement("span");t.className="toast "+k;x.textContent=m;t.appendChild(x);$("toasts").appendChild(t);
@@ -775,17 +772,9 @@ function ask(title,body,danger,ok,code){return new Promise(r=>{$("mb").className
 
 /* ---------- helpers */
 const real=t=>!t.action;
-const vendorMissing=c=>(c==="NVIDIA"&&!S.gpus.nvidia.length)||(c==="AMD"&&!S.gpus.amd.length);
+const vendorMissing=c=>(c==="NVIDIA"&&!S.gpus.nvidia.length)||(c==="AMD"&&!S.gpus.amd.length)||(c==="Intel"&&!(S.gpus.intel||[]).length);
 function catStats(c){const it=S.tweaks.filter(t=>t.cat===c&&real(t));return{n:it.length,a:it.filter(t=>t.status===true).length}}
 
-/* ---------- which plan this is: a card at the bottom of the menu; a click tells what it has */
-const PLANS={"Pro":["Toolkit Pro","var(--acc)","shield","Every tweak, command and tool, with the full antivirus scan of all drives."],
-  "Toolkit plan":["Toolkit","#9ece6a","check","100 tweaks, 200 commands and 6 tools, with the Antivirus (offline and quick scan) and the Troubleshooter."],
-  "Free beta":["Free Beta","#e0af68","download","20 tweaks, the System page, Windows commands and Pinwheel AI."]};
-const myPlan=()=>S.free?"Free beta":EDITION;
-function showPlan(){const p=PLANS[myPlan()],b=$("planc");b.classList.add("on");b.style.setProperty("--pc",p[1]);b.innerHTML=`${ic(p[2])}<span><small>Your plan</small><b>${p[0]}</b></span>`}
-async function planInfo(){const k=myPlan(),p=PLANS[k],top=k==="Pro";
-  if(await ask("Your plan: "+p[0],p[3]+(top?"\n\nYou have the biggest plan. Every update is included.":"\n\nEvery update is included. Pro has all 210 tweaks, 300 commands and 19 tools."),false,top?"OK":"See the plans")&&!top)api().open_target("https://ank1toolkit.net/#buy")}
 
 /* ---------- navigation */
 function buildNav(){const nav=$("nav");nav.querySelectorAll(".ni,.lbl").forEach(n=>n.remove());
@@ -1241,7 +1230,7 @@ function renderCat(){const c=cur,idx=S.cats.indexOf(c)+1;let items=S.tweaks.filt
   const hasState=items.some(real);
   if(filt==="applied")items=items.filter(t=>t.status===true);if(filt==="not")items=items.filter(t=>real(t)&&t.status!==true);
   let note="";
-  if(c==="NVIDIA"||c==="AMD"){const g=S.gpus[c.toLowerCase()];
+  if(c==="NVIDIA"||c==="AMD"||c==="Intel"){const g=S.gpus[c.toLowerCase()]||[];
     note=g.length?`<div class="note ok">${ic("check")}<div>Detected <b>${esc(g.join(", "))}</b>. Tweaks are written to this card's driver key.</div></div>`
       :`<div class="note">${ic("info")}<div>No ${c} graphics driver is installed on this PC, so these tweaks are skipped. ${c==="AMD"?"An AMD GPU that runs on the Microsoft Basic Display driver also counts as not installed.":""}</div></div>`}
   if(c==="Security")note=`<div class="note bad">${ic("alert")}<div><b>Every option here lowers your protection.</b> Only apply one if you understand what it exposes. Undo turns the protection back on.</div></div>`;
@@ -1339,13 +1328,12 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key.toLowerCase()==="k")
   if(e.key==="Escape"){if($("modal").classList.contains("show"))return;$("q").value="";q="";place();render(false);$("q").blur()}});
 
 window.addEventListener("pywebviewready",async()=>{const i=await api().init(true);S=i;$("ver").textContent="v"+i.version;
-  showPlan();
   if(i.free){if(EDITION!=="Pro")$("ver").insertAdjacentHTML("afterend",'<span class="plan" title="The free Beta: 20 tweaks, System and Windows commands">Free</span>');document.title="Ank1 Toolkit · Free beta"}
   else if(!i.mini||EDITION!=="Pro"){$("ver").insertAdjacentHTML("afterend",`<span class="plan${EDITION==="Pro"?" pro":""}" title="Your plan: ${EDITION}">${{"Toolkit plan":"Toolkit","Free beta":"Free"}[EDITION]||EDITION}</span>`);document.title="Ank1 Toolkit · "+EDITION}
   document.querySelector(".nm").textContent="Ank1 Toolkit";
   $("q").placeholder=`Search ${i.tweaks.length} tweaks and ${i.commands.length} commands`;
   const a=$("adm"),adm=i.admin||!!window.__ank1_demo;a.classList.toggle("off",!adm);a.querySelector("span").textContent=adm?"Administrator":"Not elevated";
-  const g=[...i.gpus.nvidia,...i.gpus.amd];$("hw").innerHTML=`GPU<br><b>${g.length?esc(g.join(", ")):"no NVIDIA/AMD driver"}</b>`;
+  const g=[...i.gpus.nvidia,...i.gpus.amd,...(i.gpus.intel||[])];$("hw").innerHTML=`GPU<br><b>${g.length?esc(g.join(", ")):"no graphics driver"}</b>`;
   if(window.__ank1_start&&(TOOLS.includes(window.__ank1_start)||S.cats.includes(window.__ank1_start)))cur=window.__ank1_start;
   setColor(cur);buildNav();render(true);ownerCheck();licenseGate();
   /* saved statuses are on screen instantly; live ones replace them as soon as they are read, then the rest preloads */
