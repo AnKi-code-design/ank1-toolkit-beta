@@ -95,14 +95,42 @@ fn write_files(d: &Path) -> Result<(), String> {
         if let Some(parent) = p.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
         }
-        std::fs::write(&p, bytes).map_err(|e| format!("{name}: {e}"))?;
+        put(&p, bytes).map_err(|e| format!("{name}: {e}"))?;
     }
     // updates come with the toolkit; a settings file that is already there is the user's and stays as it is
+    // no looking for updates on GitHub (they come with the toolkit), and he does not add himself to the programs that
+    // start with Windows; both can be switched on in his Settings
     let set = d.join("settings.json");
-    if !set.exists() {
-        std::fs::write(&set, "{\"autoUpdate\":false}").map_err(|e| e.to_string())?;
+    let mut now = match std::fs::read_to_string(&set) {
+        Ok(t) => serde_json::from_str::<Value>(&t).ok(),
+        Err(_) => Some(json!({ "autoUpdate": false })),
+    };
+    if let Some(o) = now.as_mut().and_then(Value::as_object_mut) {
+        if o.insert("startSet".into(), json!(true)) != Some(json!(true)) {
+            std::fs::write(&set, now.unwrap().to_string()).map_err(|e| e.to_string())?;
+        }
     }
     std::fs::write(d.join(MARK), stamp()).map_err(|e| e.to_string())
+}
+
+/// Writes one program file, only when it is different. A program that runs (Pinwheel.exe) can't be overwritten but can be
+/// renamed: the old one steps aside and is deleted the next time.
+fn put(p: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let old = PathBuf::from(format!("{}.old", p.display()));
+    let _ = std::fs::remove_file(&old);
+    if std::fs::read(p).is_ok_and(|now| now == bytes) {
+        return Ok(());
+    }
+    std::fs::write(p, bytes).or_else(|_| {
+        std::fs::rename(p, &old)?;
+        std::fs::write(p, bytes)
+    })
+}
+
+/// Brings an installed copy up to date. He is asked to quit first: he watches his own files and puts back what changes.
+fn renew(d: &Path) -> Result<(), String> {
+    stop(d);
+    write_files(d).map_err(|e| format!("Could not update Pinwheel AI: {e}"))
 }
 
 fn shortcuts(d: &Path) {
@@ -175,7 +203,7 @@ fn install() -> Result<(), String> {
     let d = dir();
     if !own(&d) {
         set_step("Putting Pinwheel AI on the desktop...");
-        write_files(&d)?;
+        renew(&d)?;
         shortcuts(&d);
     }
     Ok(())
@@ -217,8 +245,8 @@ pub fn panel() -> Value {
         return json!({ "ok": false, "need": "key" });
     }
     if !own(&d) && !current(&d) {
-        if let Err(e) = write_files(&d) {
-            return json!({ "ok": false, "error": format!("Could not update Pinwheel AI: {e}") });
+        if let Err(e) = renew(&d) {
+            return json!({ "ok": false, "error": e });
         }
     }
     if !listening(MODEL_PORT) {
@@ -327,20 +355,12 @@ pub fn open() -> Value {
     }
     // a newer Pinwheel came with a toolkit update: the start script closes the old one, then starts the new one
     if !own(&d) && !current(&d) {
-        if let Err(e) = write_files(&d) {
-            return json!({ "ok": false, "error": format!("Could not update Pinwheel AI: {e}") });
+        if let Err(e) = renew(&d) {
+            return json!({ "ok": false, "error": e });
         }
     }
-    remember_browser(&d);
     shell_open(&d.join("Start Pinwheel AI.vbs").to_string_lossy());
     json!({ "ok": true })
-}
-
-/// Tells Pinwheel's start script which browser is this PC's main one.
-fn remember_browser(d: &Path) {
-    if let Some(exe) = win::browser() {
-        let _ = std::fs::write(d.join("browser.txt"), exe);
-    }
 }
 
 /// Asks a running Pinwheel to quit (its own /api/quit, with its token) and waits until it has.

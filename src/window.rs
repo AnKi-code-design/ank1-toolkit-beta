@@ -351,7 +351,10 @@ pub fn run(mini: bool, args: &[String]) {
 /// toolkit, and it stays on Pinwheel's own address: web links open in the user's browser.
 /// Marks what is asked in the side panel, so Pinwheel answers about the toolkit only (tasks/pinwheel-toolkit.txt).
 /// His own window, opened from the Pinwheel AI page, is not marked and stays the full assistant.
-const PANEL_MARK: &str = r#"(() => { const send = window.fetch; window.fetch = (url, how) => {
+const PANEL_MARK: &str = r#"(() => {
+  // the toolkit asked for its own sign-in already, so Pinwheel's is not asked for in here
+  try { sessionStorage.setItem("without", "yes"); } catch (e) {}
+  const send = window.fetch; window.fetch = (url, how) => {
   const at = /\/api\/(chat|retry|launch)$/.exec(String(url));
   if (at && how && typeof how.body === "string") try {
     how = { ...how, body: JSON.stringify({ ...JSON.parse(how.body), toolkit: true }) };
